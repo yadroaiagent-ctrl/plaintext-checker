@@ -9,7 +9,8 @@ extend the same categories.
 1. Contrast filler. "Not just X, but Y" / «не просто X, а Y», and
    the comma-less form: "not a tool but a way of thinking" /
    «не інструмент а спосіб мислення», «не просто інструмент, це
-   партнер», and the negative triad «жодної води, жодного жаргону,
+   партнер», «це не про X, це про Y», «справа не в X, справа
+   в Y», and the negative triad «жодної води, жодного жаргону,
    тільки результат». The contrast usually carries
    no fact. Say directly what the thing is. Keep contrast only when
    both sides are factual. Enumeration («не тільки … а й») and
@@ -19,8 +20,11 @@ extend the same categories.
    form before an abstract noun: «важливо розуміти різницю»,
    «необхідно підкреслити значення», and announcement staging:
    «у цій статті ми розглянемо», «давайте розберемося», «справжнє
-   питання в тому», «не зрозумійте мене неправильно», the stacked
-   hedge «потенційно може». A literal instruction passes
+   питання в тому», «не зрозумійте мене неправильно», «не секрет, що», the stacked
+   hedge «потенційно може», «варто розглянути», «доречно згадати»,
+   «на завершення очевидно», «почнімо з головного», «знаєте, у чому
+   секрет?», «вдумайтеся в це», «ідеться не про те, щоб…», and the
+   chatbot leftover "as of my last update". A literal instruction passes
    clean: «слід зазначити адресу у формі», «необхідно підкреслити
    заголовок олівцем», «важливо розуміти правила гри».
    Announces content instead of giving it. Delete the announcement,
@@ -28,7 +32,8 @@ extend the same categories.
 3. Empty praise. "Great question" / «чудове питання», and the
    empty AI closing: «сподіваюся, ця інформація була корисною»,
    «якщо у вас виникнуть питання, не соромтеся звертатися», the
-   standalone «це лише початок.» and «майбутнє виглядає яскравим».
+   standalone «це лише початок.», «майбутнє виглядає яскравим»,
+   «звісно!», «і це змінює все.», «зрештою все вирішує довіра».
    A factual chronology passes: «це тільки початок, до 2020 року
    частка зросла». A concrete contact instruction passes clean.
    Praise without content. Delete.
@@ -37,7 +42,8 @@ extend the same categories.
    все». Doors and keys to abstract nouns: «відкриті двері до
    можливостей», «відкриває нові можливості», «важливий крок на
    шляху до успіху», "opens doors to", "key to success", "new
-   horizons". Nobody talks this way. Name the concrete action,
+   horizons", «широкий спектр можливостей», «ключовий етап»,
+   «знаменує нову еру», «знаменуючи важливий етап». Nobody talks this way. Name the concrete action,
    possibility or result. Literal use passes clean: «ключ до
    квартири», «двері до кімнати». «На новий рівень» flags as the
    same headline form.
@@ -56,20 +62,32 @@ extend the same categories.
    «підкреслюючи свою відданість», «змінює правила гри»,
    «ідеальне рішення для",
    "game-changer",
-   "seamless". Delete, or give the number that earns the word.
-7. Template opening. "In today's fast-paced world" / «у світі, де»,
+   "seamless", "a rich history". Delete, or give the number that
+   earns the word.
+7. Template opening. "In today's fast-paced world", "in an
+   ever-changing world" / «у світі, де»,
    «у сучасному світі», «у сучасному стрімкому світі». «У сучасному
    музеї» passes clean.
    Start with the fact.
-8. Template word. "Delve", "tapestry", "landscape of",
-   "realm of", "ever-evolving"; Ukrainian «зануртеся у світ
-   технологій». Literal «занурився у воду» passes clean.
+8. Template word. "Delve", "delving", "tapestry", "landscape of",
+   "the digital landscape", "realm of", "ever-evolving",
+   "foster collaboration", "harness technology",
+   "navigate the complexities", "underscore the importance",
+   "highlighting the importance of", "embark on a journey",
+   "embark on a new project", "unlock your potential",
+   "a testament to", "pave the way", "plays a crucial role";
+   Ukrainian «зануртеся у світ технологій», «давайте заглибимось
+   у тему». Literal «занурився у воду» and «заглибився у воду»
+   pass clean, as does "embark on the ferry".
    Overused in AI text. Use the plain word for the thing.
-9. Inflated verb. "Leverage", "utilize", "facilitate".
-   Use, help, simplify, as the meaning requires.
+9. Inflated verb. "Leverage", "utilize", "facilitate",
+   "elucidate", "endeavor", "encompass". Use, help, simplify,
+   explain, try, include, as the meaning requires.
 10. Connector filler. "Furthermore", "moreover", sentence-initial
-    «крім того,» where no relation
-    exists. Delete, or state the actual relation.
+    «крім того,» where no relation exists, and the balanced-hedge
+    pair «з одного боку… з іншого боку» in one sentence. A single
+    «з одного боку вулиці» passes clean. Delete, or state the
+    actual relation.
 11. Metaphor verb. Ukrainian «тисне», «ріже», «тримає», «веде» used
     for deadlines, budgets, fears and habits. The literal senses are
     physical pressure, cutting with a tool, holding with hands,
@@ -92,9 +110,37 @@ extend the same categories.
     allowlisted.
 
 14. Vague authority. «Експерти вважають, що…», «дослідження
-    показують, що…» with no source named. A named source passes
+    показують, що…», «провідні видання відзначають» with no
+    source named. A named source passes
     clean: «експерти Інституту економіки вважають», «дослідження
     2024 року показують». Name the source, or drop the attribution.
+
+15. Document template. Repetition across one document, where each
+   instance passes alone: the verdict «образ є, дії немає» twice or
+   more, headings of the form «X без Y» / "X without Y" at two or
+   more and at least a quarter of all headings, four consecutive
+   sentences opening with the same content word, three sentences
+   opening with an abstract subject and a generic verb («цей підхід
+   дає», «система забезпечує», «це створює»), and a paragraph run of
+   five sentences of 3-6 words. Thresholds were measured on human
+   corpora (fiction, Wikipedia, journalism, man pages, about 129k
+   Cyrillic words): zero flags at these counts. A single verdict,
+   a single «без» heading, two abstract subjects and short sentences
+   with digits (data lists) pass clean. List paragraphs are excluded
+   from the same-start rule. Genre limit, measured 2026-12-13 on
+   157k words of English man pages: plain-text option lists without
+   list markers still flag as repeated sentence starts (26 flags,
+   1.7 per 10k words); reference documentation is the known
+   false-positive genre for that rule. Sixth rule, added
+   2026-12-13 from a self-audit of the author's own documents: a
+   field-label skeleton, two or more card fields («- Прогалина: …»,
+   «- Наступна дія: …», "- Gap: …", "- Next step: …") at six
+   repeats each and at least 10 skeleton labels per 1000 words.
+   Human maxima measured before adding: fiction, Wikipedia and
+   journalism reach one label once; Ukrainian man pages reach two
+   labels at five repeats; English man pages reach 8.95 skeleton
+   labels per 1000 words in the reference genre. A single repeated
+   label passes clean: bibliography and form genre.
 
 ## The judgment rule
 

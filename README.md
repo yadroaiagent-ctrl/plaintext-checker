@@ -1,4 +1,4 @@
-# PlainText Checker
+# PlainText Checker 0.2.3
 
 A small command-line tool that flags filler phrases and words whose
 literal meaning does not match the intended sense. English and
@@ -103,7 +103,8 @@ recipient saves the file and opens it in a browser; Python is
 unnecessary on that side. A current Chrome, Edge, Firefox or
 Safari 16.4+ runs it.
 
-The HTML file carries the same 43 rules and the same
+The HTML file carries the same 43 phrase rules, the same
+6 document-level rules and the same
 108-entry English-inclusion list as `text_tool.py`, exceptions
 included. Parity between the two is checked by a script that runs
 the HTML engine under Node against the Python implementation:
@@ -125,8 +126,13 @@ Categories, under the labels the tool prints: contrast filler,
 meta filler, empty praise, empty headline, word meaning, amplifier
 (Ukrainian), marketing amplifier (English), template opening,
 template word, inflated verb, connector filler, metaphor verb
-(Ukrainian), English inclusion in a Ukrainian sentence. Intent
-adjectives on arguments flag under word meaning.
+(Ukrainian), English inclusion in a Ukrainian sentence, vague
+authority. Intent adjectives on arguments flag under word
+meaning. Six document-level rules sit on top of the 43 phrase
+rules: repeated verdicts, repeated "X without Y" headings, four
+consecutive sentences with the same opening word, abstract
+subjects with generic verbs at density, staccato paragraphs, and
+a field-label skeleton of repeated card fields.
 
 ## Who this is for
 
@@ -146,11 +152,19 @@ adjectives on arguments flag under word meaning.
 
 ## Tests
 
-33 tests, all passing as of 2026-12-12:
+63 tests, all passing as of 2026-12-13. HTML parity: 638 cases,
+822 language-filter jobs, 0 mismatches.
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Pro pack
+
+PlainText Checker Pro ($12, one-time) adds batch directory
+checks, reports in four formats, custom rules, an allowlist, a
+CI density gate, hooks, an integration guide and a workbook.
+The free checker keeps all 49 rules and stays free.
 
 ## Origin
 

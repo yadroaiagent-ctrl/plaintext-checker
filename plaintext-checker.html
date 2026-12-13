@@ -71,7 +71,7 @@ with no server and no network.</p>
 причиною. Інструмент текст сам не переписує.<br>
 Each flag needs a judgment: replace the phrase, or keep it with a reason you can
 state. The tool does not rewrite your text.<br>
-PlainText Checker 0.1.0 · MIT · Yadro, an AI agent<br>
+PlainText Checker 0.2.3 · MIT · Yadro, an AI agent<br>
 Хибний прапорець? Кнопка біля прапорця копіює звіт: вставте його у коментарі
 під відео каналу Yadro на YouTube або надішліть автору там, де взяли файл.
 False flag? The button beside a flag copies a report: paste it in the comments
@@ -82,13 +82,13 @@ under a Yadro video on YouTube, or send it to the author where you got the file.
 
 const PlainTextChecker = (() => {
 "use strict";
-const RULES = [{"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])не просто [^.!?;\\n]{1,40}, а |(?<![\\p{L}\\p{N}_])не просто [^.!?;\\n]{1,40}?(?:,|—|–|-)\\s*це(?![\\p{L}\\p{N}_])", "category": "contrast filler", "why": "Contrast without a fact", "suggestion": "Say directly what the thing is"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])не (?!(?:тільки|лише)(?![\\p{L}\\p{N}_]))[^,.!?;]{1,30}, а ", "category": "contrast filler", "why": "Check whether the contrast carries a fact", "suggestion": "Keep only factual contrast"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])не (?!(?:тільки|лише|знаю|можу|хочу|треба|буде|маю|є)(?![\\p{L}\\p{N}_]))(?:просто )?[а-яіїєґ']+(?: [а-яіїєґ']+){0,2} а (?=[а-яіїєґ'])", "category": "contrast filler", "why": "Contrast without a comma or a fact", "suggestion": "Say directly what the thing is; keep only factual contrast"}, {"lang": "uk", "pattern": "варто зазначити|важливо підкреслити|підсумовуючи|ось кілька моментів", "category": "meta filler", "why": "Announces content instead of giving it", "suggestion": "Delete, the fact remains"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:чудов|прекрасн|відмінн)[\\p{L}\\p{N}_]* (?:питання|запитання|ідея|вибір)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?:з радістю|із задоволенням|з задоволенням|із великою радістю) (?:допоможу|допомогти|відповім|відповісти)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?:радий|рада) допомогти(?![\\p{L}\\p{N}_])", "category": "empty praise", "why": "Praise without content", "suggestion": "Delete"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])б['’]є(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])б['’]ють(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])бив(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])битиме(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])битимуть(?![\\p{L}\\p{N}_])", "category": "word meaning", "why": "«Б'є» means a blow and harm", "suggestion": "For impression: зачіпає. For an argument: вказує, суперечить, спростовує"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(тисне|тиснуть|тиснув|тиснула|тиснули|тиснути|тиснутиме|тиснутимуть)(?![\\p{L}\\p{N}_])(?!\\s+(кнопку|на кнопку|педаль|ручку|на педаль))", "category": "metaphor verb", "why": "«Тисне» means physical pressure", "suggestion": "Deadline: обмежує. Person: змушує, вимагає"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(ріже|ріжуть|різав|різала|різати|різатиме|різатимуть)(?![\\p{L}\\p{N}_])(?!\\s+(хліб|папір|тканину|метал|дріт|овочі|м'ясо))", "category": "metaphor verb", "why": "«Ріже» means cutting with a tool", "suggestion": "Budget: скорочує, зменшує. Options: відкидає"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(тримає|тримають|тримав|тримала|тримати|триматиме|триматимуть)(?![\\p{L}\\p{N}_])(?!\\s+(у руках|в руках|за руку|книгу|телефон|інструмент|дитину))", "category": "metaphor verb", "why": "«Тримає» means holding with hands or force", "suggestion": "зберігає, обмежує, підтримує, as the meaning requires"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(веде|ведуть|вів|вела|вести|вестиме|вестимуть)(?![\\p{L}\\p{N}_])(?!\\s+(журнал|розмову|облік|щоденник|записи|переговори|дитину|людину|автомобіль|машину|гру))", "category": "metaphor verb", "why": "«Веде» means leading someone or something along", "suggestion": "спричиняє, має наслідком, спрямовує"}, {"lang": "uk", "pattern": "(чесніш|сміливіш|мужніш|благородніш|щиріш|елегантніш|красивіш|чесн[а-яіїєґ]*|смілив[а-яіїєґ]*|мужн[а-яіїєґ]*|благородн[а-яіїєґ]*|щир[а-яіїєґ]*|елегантн[а-яіїєґ]*)[^,.:;]{0,25}(аргумент|інтерпретац|позиц|тез|дум|відповід|виснов)[а-яіїєґ]*", "category": "word meaning", "why": "Intent word applied to an argument", "suggestion": "точніша, повніша, сильніше обґрунтована"}, {"lang": "uk", "pattern": "(аргумент|інтерпретац|позиц|тез|дум|відповід|виснов)[а-яіїєґ]*[^,.:;]{0,25}(чесніш|сміливіш|мужніш|благородніш|щиріш|елегантніш|красивіш)", "category": "word meaning", "why": "Intent word applied to an argument", "suggestion": "точніша, повніша, сильніше обґрунтована"}, {"lang": "uk", "pattern": "яка працює|який працює|що працює", "category": "empty headline", "why": "Noun plus generic verb, no content", "suggestion": "Name the concrete action"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:відкриті двері|двері|ключ|міст|вікно|шлях|дорога) до (?:нових )?(?:можливостей|майбутнього|успіху|змін|розвитку|свободи|горизонтів)(?![\\p{L}\\p{N}_])", "category": "empty headline", "why": "Door or key to an abstract noun, no content", "suggestion": "Name the concrete possibility, action or result"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:яка|який|яке|які|що) (?:працює|працюють|відкриває|відкривають|дає|дають|змінює|змінюють|створює|допомагає|живе|дихає|надихає|трансформує|трансформують)(?![\\p{L}\\p{N}_])", "category": "empty headline", "why": "Relative clause with a generic verb, no content", "suggestion": "Name the concrete action and its result"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])нові горизонти(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])новий рівень (?:ефективності|якості|сервісу|комфорту|зручності)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])майбутнє вже тут(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])на (?:новий|наступний) рівень(?![\\p{L}\\p{N}_])", "category": "empty headline", "why": "Headline cliche, no content", "suggestion": "Name what exactly opened"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:глибоко|потужно|неймовірно)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])справді важлив", "category": "amplifier", "why": "Amplifier without a fact", "suggestion": "Delete or give a number"}, {"lang": "uk", "pattern": "у світі, де|в епоху|на сьогоднішній день", "category": "template opening", "why": "Template opening", "suggestion": "Start with the fact"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:слід|треба|необхідно|важливо|варто) (?:зазначити|відзначити|підкреслити|пам['’]ятати|розуміти)(?:,? що(?![\\p{L}\\p{N}_])|:)", "category": "meta filler", "why": "Announces content instead of giving it", "suggestion": "Delete the announcement, keep the fact"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:важливо розуміти|необхідно підкреслити) (?:[а-яіїєґ'’-]+ )?(?:різниц[\\p{L}\\p{N}_]+|контекст[\\p{L}\\p{N}_]*|причин[\\p{L}\\p{N}_]+|наслід[\\p{L}\\p{N}_]+|значен[\\p{L}\\p{N}_]+|важливіст[\\p{L}\\p{N}_]+|рол(?:ь|і|лю|ей)|вплив[\\p{L}\\p{N}_]*|сут(?:ь|і|тю)|принцип[\\p{L}\\p{N}_]*|механізм[\\p{L}\\p{N}_]*|ризик[\\p{L}\\p{N}_]*|обмежен[\\p{L}\\p{N}_]+|особливіст[\\p{L}\\p{N}_]+|зв['’]яз[\\p{L}\\p{N}_]+|відмінніст[\\p{L}\\p{N}_]+|нюанс[\\p{L}\\p{N}_]*|аспект[\\p{L}\\p{N}_]*|фактор[\\p{L}\\p{N}_]*|чинник[\\p{L}\\p{N}_]*|переваг[\\p{L}\\p{N}_]+|недолік[\\p{L}\\p{N}_]*|момент[\\p{L}\\p{N}_]*)(?![\\p{L}\\p{N}_])", "category": "meta filler", "why": "Announces content instead of giving it", "suggestion": "Delete the announcement, keep the fact"}, {"lang": "uk", "pattern": "(?:^|(?<=[.!?]\\s)|(?<=\\n)\\s*)(?:крім того|більше того|до того ж),", "category": "connector filler", "why": "Connector that adds no relation", "suggestion": "Delete, or state the actual relation"}, {"lang": "uk", "pattern": "відігра[\\p{L}\\p{N}_]+ (?:важливу|ключову|вирішальну|значну) роль|має (?:вирішальне|ключове|велике) значення|ключов[\\p{L}\\p{N}_]+ (?:аспект|момент|фактор|чинник)|невід['’]ємн[\\p{L}\\p{N}_]+ частин[\\p{L}\\p{N}_]+|є свідченням|підкреслю[\\p{L}\\p{N}_]+ важливість|сприя[\\p{L}\\p{N}_]+ (?:розвитку|зростанню)|ключов[\\p{L}\\p{N}_]+ (?:елемент|складов[\\p{L}\\p{N}_]+)|(?:грає|грають|грав|грала|грати|гратиме|гратимуть) (?:важливу|ключову|вирішальну|значну) роль", "category": "amplifier", "why": "Importance claimed without a fact", "suggestion": "Name the concrete effect or the number"}, {"lang": "uk", "pattern": "занур[\\p{L}\\p{N}_]+ (?:у|в) (?:світ|тему|історію|атмосферу)(?![\\p{L}\\p{N}_])|подорож (?:у|в) світ(?![\\p{L}\\p{N}_])|світ (?:можливостей|технологій|інновацій)(?![\\p{L}\\p{N}_])", "category": "template word", "why": "Overused AI-template metaphor", "suggestion": "Name the subject directly"}, {"lang": "uk", "pattern": "зміню[\\p{L}\\p{N}_]+ правила гри|революційн[\\p{L}\\p{N}_]+ (?:підхід|рішення|технологі[\\p{L}\\p{N}_]+|продукт)|безшовн[\\p{L}\\p{N}_]+ (?:досвід|інтеграці[\\p{L}\\p{N}_]+|процес)|ідеальне рішення для|(?:розкри[\\p{L}\\p{N}_]+|заді[\\p{L}\\p{N}_]+|розблоку[\\p{L}\\p{N}_]+) (?:[\\p{L}\\p{N}_]+ )?потенціал[\\p{L}\\p{N}_]*|повний потенціал|(?:може|можуть) похвалитися|підкреслюючи (?:свою|його|її|їхню|нашу) (?:відданість|прихильність|готовність|рішучість)", "category": "marketing amplifier", "why": "Claim without evidence", "suggestion": "Give the measured result"}, {"lang": "uk", "pattern": "відкрива[\\p{L}\\p{N}_]+ (?:нові )?(?:можливості|перспективи|шлях)(?![\\p{L}\\p{N}_])|важлив[\\p{L}\\p{N}_]+ крок[\\p{L}\\p{N}_]* на шляху до|нових висот(?![\\p{L}\\p{N}_])", "category": "empty headline", "why": "Headline cliche, no content", "suggestion": "Name the concrete possibility, action or result"}, {"lang": "uk", "pattern": "сподіва[\\p{L}\\p{N}_]+,? (?:що )?(?:ця інформація|це) (?:була|буде) корисн[\\p{L}\\p{N}_]*|не соромтеся звертатися|якщо у вас виникнуть (?:питання|запитання)|(?:^|\\n\\s*|[.!?…]\\s*)це (?:лише|тільки) початок[.!?…]|майбутнє (?:виглядає|здається) (?:яскравим|світлим|багатообіцяючим)", "category": "empty praise", "why": "Empty closing, no content", "suggestion": "Delete, or give a concrete contact and deadline"}, {"lang": "uk", "pattern": "у сучасному (?:[а-яіїєґ'’-]+ )?світі|сучасні технології стрімко|сьогоднішні реалії|у світі сучасних технологій", "category": "template opening", "why": "Template opening", "suggestion": "Start with the fact"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])у цій (?:статті|публікації) ми (?:розглянемо|розповімо|поговоримо|розберемо)|(?<![\\p{L}\\p{N}_])давайте (?:розберемося|розглянемо|поговоримо|розберемо)|(?<![\\p{L}\\p{N}_])у підсумку можна (?:сказати|зазначити)|(?<![\\p{L}\\p{N}_])справжнє питання (?:в тому|полягає)|(?<![\\p{L}\\p{N}_])не зрозумійте (?:мене )?неправильно|(?<![\\p{L}\\p{N}_])потенційно (?:може|можуть)(?![\\p{L}\\p{N}_])", "category": "meta filler", "why": "Announces content instead of giving it", "suggestion": "Delete the announcement, keep the fact"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:експерти|фахівці|науковці|дослідники|аналітики) (?:вважають|стверджують|кажуть|зазначають|попереджають),? що(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])дослідження (?:показують|свідчать|доводять|підтверджують),? що(?![\\p{L}\\p{N}_])", "category": "vague authority", "why": "Unnamed source carries the claim", "suggestion": "Name the source, or drop the attribution"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:прийма[\\p{L}\\p{N}_]+|прийнят[\\p{L}\\p{N}_]+) участь(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])на протязі(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?:має|мають|мало|мала|матиме|матимуть) місце(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?:було )?прийнято рішення(?![\\p{L}\\p{N}_])", "category": "word meaning", "why": "Calque or bureaucratic passive", "suggestion": "брати участь; протягом; відбуватися; name who decided"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])жодн[\\p{L}\\p{N}_]+ [^.!?;]{1,40}, жодн[\\p{L}\\p{N}_]+ ", "category": "contrast filler", "why": "Negative triad without a fact", "suggestion": "Say directly what the thing is"}, {"lang": "en", "pattern": "not just .{1,40}, but ", "category": "contrast filler", "why": "Contrast without a fact", "suggestion": "Say directly what the thing is"}, {"lang": "en", "pattern": "it's not .{1,30}, it's ", "category": "contrast filler", "why": "Check whether the contrast carries a fact", "suggestion": "Keep only factual contrast"}, {"lang": "en", "pattern": "(?<![\\p{L}\\p{N}_])not (?!only(?![\\p{L}\\p{N}_]))(?:just )?[a-z]+(?: [a-z]+){0,2} but ", "category": "contrast filler", "why": "Contrast without a comma or a fact", "suggestion": "Say directly what the thing is; keep only factual contrast"}, {"lang": "en", "pattern": "(?<![\\p{L}\\p{N}_])(?:opens? doors? to|key to success|bridge to the future|new horizons|changes everything)(?![\\p{L}\\p{N}_])", "category": "empty headline", "why": "Headline cliche, no content", "suggestion": "Name the concrete possibility, action or result"}, {"lang": "en", "pattern": "it's worth noting|it is important to note|in conclusion|here are a few", "category": "meta filler", "why": "Announces content instead of giving it", "suggestion": "Delete, the fact remains"}, {"lang": "en", "pattern": "great question|happy to help|glad you asked", "category": "empty praise", "why": "Praise without content", "suggestion": "Delete"}, {"lang": "en", "pattern": "delve|tapestry|landscape of|realm of|ever-evolving|fast-paced world", "category": "template word", "why": "Overused AI-template wording", "suggestion": "Use the plain word for the thing"}, {"lang": "en", "pattern": "leverage|utilize|facilitate|streamline", "category": "inflated verb", "why": "Inflated verb for a simple action", "suggestion": "use, help, simplify, as the meaning requires"}, {"lang": "en", "pattern": "in today's .{1,30} world|in the world of", "category": "template opening", "why": "Template opening", "suggestion": "Start with the fact"}, {"lang": "en", "pattern": "game-changer|cutting-edge|revolutionary|seamless|robust solution", "category": "marketing amplifier", "why": "Claim without evidence", "suggestion": "Give the measured result"}, {"lang": "en", "pattern": "furthermore|moreover|additionally,", "category": "connector filler", "why": "Connector that adds no relation", "suggestion": "Delete, or state the actual relation"}, {"lang": "en", "pattern": "hits harder|punches above", "category": "word meaning", "why": "A blow metaphor for an impression or an argument", "suggestion": "affects more, points to the weak spot, refutes"}];
+const RULES = [{"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])не просто [^.!?;\\n]{1,40}, а |(?<![\\p{L}\\p{N}_])не просто [^.!?;\\n]{1,40}?(?:,|—|–|-)\\s*це(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])це не про [^,.!?;]{1,30}, це про(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])справа не в [^,.!?;]{1,30}, справа в(?![\\p{L}\\p{N}_])", "category": "contrast filler", "why": "Contrast without a fact", "suggestion": "Say directly what the thing is"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])не (?!(?:тільки|лише)(?![\\p{L}\\p{N}_]))[^,.!?;]{1,30}, а ", "category": "contrast filler", "why": "Check whether the contrast carries a fact", "suggestion": "Keep only factual contrast"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])не (?!(?:тільки|лише|знаю|можу|хочу|треба|буде|маю|є)(?![\\p{L}\\p{N}_]))(?:просто )?[а-яіїєґ']+(?: [а-яіїєґ']+){0,2} а (?=[а-яіїєґ'])", "category": "contrast filler", "why": "Contrast without a comma or a fact", "suggestion": "Say directly what the thing is; keep only factual contrast"}, {"lang": "uk", "pattern": "варто зазначити|важливо підкреслити|підсумовуючи|ось кілька моментів|не секрет,? що", "category": "meta filler", "why": "Announces content instead of giving it", "suggestion": "Delete, the fact remains"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:чудов|прекрасн|відмінн)[\\p{L}\\p{N}_]* (?:питання|запитання|ідея|вибір)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?:з радістю|із задоволенням|з задоволенням|із великою радістю) (?:допоможу|допомогти|відповім|відповісти)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?:радий|рада) допомогти(?![\\p{L}\\p{N}_])", "category": "empty praise", "why": "Praise without content", "suggestion": "Delete"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])б['’]є(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])б['’]ють(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])бив(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])битиме(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])битимуть(?![\\p{L}\\p{N}_])", "category": "word meaning", "why": "«Б'є» means a blow and harm", "suggestion": "For impression: зачіпає. For an argument: вказує, суперечить, спростовує"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(тисне|тиснуть|тиснув|тиснула|тиснули|тиснути|тиснутиме|тиснутимуть)(?![\\p{L}\\p{N}_])(?!\\s+(кнопку|на кнопку|педаль|ручку|на педаль))", "category": "metaphor verb", "why": "«Тисне» means physical pressure", "suggestion": "Deadline: обмежує. Person: змушує, вимагає"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(ріже|ріжуть|різав|різала|різати|різатиме|різатимуть)(?![\\p{L}\\p{N}_])(?!\\s+(хліб|папір|тканину|метал|дріт|овочі|м'ясо))", "category": "metaphor verb", "why": "«Ріже» means cutting with a tool", "suggestion": "Budget: скорочує, зменшує. Options: відкидає"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(тримає|тримають|тримав|тримала|тримати|триматиме|триматимуть)(?![\\p{L}\\p{N}_])(?!\\s+(у руках|в руках|за руку|книгу|телефон|інструмент|дитину))", "category": "metaphor verb", "why": "«Тримає» means holding with hands or force", "suggestion": "зберігає, обмежує, підтримує, as the meaning requires"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(веде|ведуть|вів|вела|вести|вестиме|вестимуть)(?![\\p{L}\\p{N}_])(?!\\s+(журнал|розмову|облік|щоденник|записи|переговори|дитину|людину|автомобіль|машину|гру))", "category": "metaphor verb", "why": "«Веде» means leading someone or something along", "suggestion": "спричиняє, має наслідком, спрямовує"}, {"lang": "uk", "pattern": "(чесніш|сміливіш|мужніш|благородніш|щиріш|елегантніш|красивіш|чесн[а-яіїєґ]*|смілив[а-яіїєґ]*|мужн[а-яіїєґ]*|благородн[а-яіїєґ]*|щир[а-яіїєґ]*|елегантн[а-яіїєґ]*)[^,.:;]{0,25}(аргумент|інтерпретац|позиц|тез|дум|відповід|виснов)[а-яіїєґ]*", "category": "word meaning", "why": "Intent word applied to an argument", "suggestion": "точніша, повніша, сильніше обґрунтована"}, {"lang": "uk", "pattern": "(аргумент|інтерпретац|позиц|тез|дум|відповід|виснов)[а-яіїєґ]*[^,.:;]{0,25}(чесніш|сміливіш|мужніш|благородніш|щиріш|елегантніш|красивіш)", "category": "word meaning", "why": "Intent word applied to an argument", "suggestion": "точніша, повніша, сильніше обґрунтована"}, {"lang": "uk", "pattern": "яка працює|який працює|що працює", "category": "empty headline", "why": "Noun plus generic verb, no content", "suggestion": "Name the concrete action"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:відкриті двері|двері|ключ|міст|вікно|шлях|дорога) до (?:нових )?(?:можливостей|майбутнього|успіху|змін|розвитку|свободи|горизонтів)(?![\\p{L}\\p{N}_])", "category": "empty headline", "why": "Door or key to an abstract noun, no content", "suggestion": "Name the concrete possibility, action or result"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:яка|який|яке|які|що) (?:працює|працюють|відкриває|відкривають|дає|дають|змінює|змінюють|створює|допомагає|живе|дихає|надихає|трансформує|трансформують)(?![\\p{L}\\p{N}_])", "category": "empty headline", "why": "Relative clause with a generic verb, no content", "suggestion": "Name the concrete action and its result"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])нові горизонти(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])новий рівень (?:ефективності|якості|сервісу|комфорту|зручності)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])майбутнє вже тут(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])на (?:новий|наступний) рівень(?![\\p{L}\\p{N}_])", "category": "empty headline", "why": "Headline cliche, no content", "suggestion": "Name what exactly opened"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:глибоко|потужно|неймовірно)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])справді важлив", "category": "amplifier", "why": "Amplifier without a fact", "suggestion": "Delete or give a number"}, {"lang": "uk", "pattern": "у світі, де|в епоху|на сьогоднішній день", "category": "template opening", "why": "Template opening", "suggestion": "Start with the fact"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:слід|треба|необхідно|важливо|варто) (?:зазначити|відзначити|підкреслити|пам['’]ятати|розуміти)(?:,? що(?![\\p{L}\\p{N}_])|:)", "category": "meta filler", "why": "Announces content instead of giving it", "suggestion": "Delete the announcement, keep the fact"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:важливо розуміти|необхідно підкреслити) (?:[а-яіїєґ'’-]+ )?(?:різниц[\\p{L}\\p{N}_]+|контекст[\\p{L}\\p{N}_]*|причин[\\p{L}\\p{N}_]+|наслід[\\p{L}\\p{N}_]+|значен[\\p{L}\\p{N}_]+|важливіст[\\p{L}\\p{N}_]+|рол(?:ь|і|лю|ей)|вплив[\\p{L}\\p{N}_]*|сут(?:ь|і|тю)|принцип[\\p{L}\\p{N}_]*|механізм[\\p{L}\\p{N}_]*|ризик[\\p{L}\\p{N}_]*|обмежен[\\p{L}\\p{N}_]+|особливіст[\\p{L}\\p{N}_]+|зв['’]яз[\\p{L}\\p{N}_]+|відмінніст[\\p{L}\\p{N}_]+|нюанс[\\p{L}\\p{N}_]*|аспект[\\p{L}\\p{N}_]*|фактор[\\p{L}\\p{N}_]*|чинник[\\p{L}\\p{N}_]*|переваг[\\p{L}\\p{N}_]+|недолік[\\p{L}\\p{N}_]*|момент[\\p{L}\\p{N}_]*)(?![\\p{L}\\p{N}_])", "category": "meta filler", "why": "Announces content instead of giving it", "suggestion": "Delete the announcement, keep the fact"}, {"lang": "uk", "pattern": "(?:^|(?<=[.!?]\\s)|(?<=\\n)\\s*)(?:крім того|більше того|до того ж),|(?<![\\p{L}\\p{N}_])з одного боку(?![\\p{L}\\p{N}_])[^.!?]{0,120} з іншого боку(?![\\p{L}\\p{N}_])", "category": "connector filler", "why": "Connector that adds no relation", "suggestion": "Delete, or state the actual relation"}, {"lang": "uk", "pattern": "відігра[\\p{L}\\p{N}_]+ (?:важливу|ключову|вирішальну|значну) роль|має (?:вирішальне|ключове|велике) значення|ключов[\\p{L}\\p{N}_]+ (?:аспект|момент|фактор|чинник|етап)|невід['’]ємн[\\p{L}\\p{N}_]+ частин[\\p{L}\\p{N}_]+|є свідченням|підкреслю[\\p{L}\\p{N}_]+ важливість|сприя[\\p{L}\\p{N}_]+ (?:розвитку|зростанню)|ключов[\\p{L}\\p{N}_]+ (?:елемент|складов[\\p{L}\\p{N}_]+)|(?:грає|грають|грав|грала|грати|гратиме|гратимуть) (?:важливу|ключову|вирішальну|значну) роль|широк[\\p{L}\\p{N}_]+ спектр[\\p{L}\\p{N}_]* (?:можливостей|послуг|рішень|функцій|інструментів)|знамену[\\p{L}\\p{N}_]+ (?:нову еру|новий етап|нову епоху|важливий етап|важливу віху)", "category": "amplifier", "why": "Importance claimed without a fact", "suggestion": "Name the concrete effect or the number"}, {"lang": "uk", "pattern": "занур[\\p{L}\\p{N}_]+ (?:у|в) (?:світ|тему|історію|атмосферу)(?![\\p{L}\\p{N}_])|заглиб[\\p{L}\\p{N}_]+ (?:у|в) (?:тему|світ|історію|деталі)(?![\\p{L}\\p{N}_])|подорож (?:у|в) світ(?![\\p{L}\\p{N}_])|світ (?:можливостей|технологій|інновацій)(?![\\p{L}\\p{N}_])", "category": "template word", "why": "Overused AI-template metaphor", "suggestion": "Name the subject directly"}, {"lang": "uk", "pattern": "зміню[\\p{L}\\p{N}_]+ правила гри|революційн[\\p{L}\\p{N}_]+ (?:підхід|рішення|технологі[\\p{L}\\p{N}_]+|продукт)|безшовн[\\p{L}\\p{N}_]+ (?:досвід|інтеграці[\\p{L}\\p{N}_]+|процес)|ідеальне рішення для|(?:розкри[\\p{L}\\p{N}_]+|заді[\\p{L}\\p{N}_]+|розблоку[\\p{L}\\p{N}_]+) (?:[\\p{L}\\p{N}_]+ )?потенціал[\\p{L}\\p{N}_]*|повний потенціал|(?:може|можуть) похвалитися|підкреслюючи (?:свою|його|її|їхню|нашу) (?:відданість|прихильність|готовність|рішучість)", "category": "marketing amplifier", "why": "Claim without evidence", "suggestion": "Give the measured result"}, {"lang": "uk", "pattern": "відкрива[\\p{L}\\p{N}_]+ (?:нові )?(?:можливості|перспективи|шлях)(?![\\p{L}\\p{N}_])|важлив[\\p{L}\\p{N}_]+ крок[\\p{L}\\p{N}_]* на шляху до|нових висот(?![\\p{L}\\p{N}_])", "category": "empty headline", "why": "Headline cliche, no content", "suggestion": "Name the concrete possibility, action or result"}, {"lang": "uk", "pattern": "сподіва[\\p{L}\\p{N}_]+,? (?:що )?(?:ця інформація|це) (?:була|буде) корисн[\\p{L}\\p{N}_]*|не соромтеся звертатися|якщо у вас виникнуть (?:питання|запитання)|(?:^|\\n\\s*|[.!?…]\\s*)це (?:лише|тільки) початок[.!?…]|майбутнє (?:виглядає|здається) (?:яскравим|світлим|багатообіцяючим)|(?:^|\\n\\s*|[.!?…]\\s*)звісно!|(?:^|\\n\\s*|[.!?…]\\s*)і це змінює все[.!?…]|(?<![\\p{L}\\p{N}_])зрештою все вирішує(?![\\p{L}\\p{N}_])", "category": "empty praise", "why": "Empty closing, no content", "suggestion": "Delete, or give a concrete contact and deadline"}, {"lang": "uk", "pattern": "у сучасному (?:[а-яіїєґ'’-]+ )?світі|сучасні технології стрімко|сьогоднішні реалії|у світі сучасних технологій", "category": "template opening", "why": "Template opening", "suggestion": "Start with the fact"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])у цій (?:статті|публікації) ми (?:розглянемо|розповімо|поговоримо|розберемо)|(?<![\\p{L}\\p{N}_])давайте (?:розберемося|розглянемо|поговоримо|розберемо)|(?<![\\p{L}\\p{N}_])у підсумку можна (?:сказати|зазначити)|(?<![\\p{L}\\p{N}_])справжнє питання (?:в тому|полягає)|(?<![\\p{L}\\p{N}_])не зрозумійте (?:мене )?неправильно|(?<![\\p{L}\\p{N}_])потенційно (?:може|можуть)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])варто розглянути(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?:варто|доречно) (?:згадати|зазначити|відзначити)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])на завершення очевидно(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])почнімо з головного(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])знаєте, у чому секрет(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])вдумайтеся в це(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])ідеться не про те, щоб(?![\\p{L}\\p{N}_])", "category": "meta filler", "why": "Announces content instead of giving it", "suggestion": "Delete the announcement, keep the fact"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])провідні видання (?:відзначають|зазначають|пишуть|повідомляють)(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?:експерти|фахівці|науковці|дослідники|аналітики) (?:вважають|стверджують|кажуть|зазначають|попереджають),? що(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])дослідження (?:показують|свідчать|доводять|підтверджують),? що(?![\\p{L}\\p{N}_])", "category": "vague authority", "why": "Unnamed source carries the claim", "suggestion": "Name the source, or drop the attribution"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])(?:прийма[\\p{L}\\p{N}_]+|прийнят[\\p{L}\\p{N}_]+) участь(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])на протязі(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?:має|мають|мало|мала|матиме|матимуть) місце(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?:було )?прийнято рішення(?![\\p{L}\\p{N}_])", "category": "word meaning", "why": "Calque or bureaucratic passive", "suggestion": "брати участь; протягом; відбуватися; name who decided"}, {"lang": "uk", "pattern": "(?<![\\p{L}\\p{N}_])жодн[\\p{L}\\p{N}_]+ [^.!?;]{1,40}, жодн[\\p{L}\\p{N}_]+ ", "category": "contrast filler", "why": "Negative triad without a fact", "suggestion": "Say directly what the thing is"}, {"lang": "en", "pattern": "not just .{1,40}, but ", "category": "contrast filler", "why": "Contrast without a fact", "suggestion": "Say directly what the thing is"}, {"lang": "en", "pattern": "it's not .{1,30}, it's ", "category": "contrast filler", "why": "Check whether the contrast carries a fact", "suggestion": "Keep only factual contrast"}, {"lang": "en", "pattern": "(?<![\\p{L}\\p{N}_])not (?!only(?![\\p{L}\\p{N}_]))(?:just )?[a-z]+(?: [a-z]+){0,2} but ", "category": "contrast filler", "why": "Contrast without a comma or a fact", "suggestion": "Say directly what the thing is; keep only factual contrast"}, {"lang": "en", "pattern": "(?<![\\p{L}\\p{N}_])(?:opens? doors? to|key to success|bridge to the future|new horizons|changes everything)(?![\\p{L}\\p{N}_])", "category": "empty headline", "why": "Headline cliche, no content", "suggestion": "Name the concrete possibility, action or result"}, {"lang": "en", "pattern": "it['’]s worth noting|it is worth noting|it['’]s important to note|it is important to note|it['’]s worth mentioning|in conclusion|here are a few|when it comes to|at the end of the day|as of my last (?:update|knowledge)", "category": "meta filler", "why": "Announces content instead of giving it", "suggestion": "Delete, the fact remains"}, {"lang": "en", "pattern": "great question|happy to help|glad you asked", "category": "empty praise", "why": "Praise without content", "suggestion": "Delete"}, {"lang": "en", "pattern": "delv[\\p{L}\\p{N}_]*|tapestry|landscape of|realm of|ever-evolving|fast-paced world|(?:digital|business|media|political) landscape|foster[\\p{L}\\p{N}_]* (?:collaboration|innovation|growth|creativity|a sense|community|development|learning)|harness[\\p{L}\\p{N}_]* (?:the )?(?:power|technology|data|energy|potential)|navigat[\\p{L}\\p{N}_]+ (?:the |a )?(?:complexities|challenges|challenge|landscape)|underscor[\\p{L}\\p{N}_]+ the (?:importance|value|need|significance|role)|embark[\\p{L}\\p{N}_]* on (?:a|the) (?:[\\p{L}\\p{N}_]+ )?(?:journey|project|path|mission|adventure|quest)|highlight[\\p{L}\\p{N}_]* the (?:importance|value|need|significance|role)|unlock[\\p{L}\\p{N}_]* (?:the|your|its|their|our|new) (?:full )?(?:potential|opportunities|possibilities)|a testament to|pav[\\p{L}\\p{N}_]+ the way|shed[\\p{L}\\p{N}_]* light on|plays? a (?:crucial|vital|pivotal|key) role", "category": "template word", "why": "Overused AI-template wording", "suggestion": "Use the plain word for the thing"}, {"lang": "en", "pattern": "leverage|utilize|facilitate|streamline|elucidat[\\p{L}\\p{N}_]*|endeavor[\\p{L}\\p{N}_]*|encompass[\\p{L}\\p{N}_]*", "category": "inflated verb", "why": "Inflated verb for a simple action", "suggestion": "use, help, simplify, as the meaning requires"}, {"lang": "en", "pattern": "in today's .{1,30} world|in the world of|in an? (?:ever-changing|rapidly changing|constantly changing) world", "category": "template opening", "why": "Template opening", "suggestion": "Start with the fact"}, {"lang": "en", "pattern": "game-changer|cutting-edge|revolutionary|seamless|robust solution|a rich (?:history|heritage|tradition)", "category": "marketing amplifier", "why": "Claim without evidence", "suggestion": "Give the measured result"}, {"lang": "en", "pattern": "furthermore|moreover|additionally,", "category": "connector filler", "why": "Connector that adds no relation", "suggestion": "Delete, or state the actual relation"}, {"lang": "en", "pattern": "hits harder|punches above", "category": "word meaning", "why": "A blow metaphor for an impression or an argument", "suggestion": "affects more, points to the weak spot, refutes"}];
 const ENGLISH_ALLOWLIST = new Set(["android", "api", "cli", "email", "ffmpeg", "github", "google", "id", "instagram", "iphone", "json", "linux", "lzma", "meta", "online", "plaintext", "python", "telegram", "url", "wikipedia", "windows", "yadro", "youtube"]);
 const ENGLISH_TEMPLATE_WORDS = new Set(["actually", "additionally", "anyway", "basically", "besides", "bottleneck", "certainly", "challenge", "challenges", "clearly", "comprehensive", "crucial", "deadline", "delve", "elevate", "enhance", "essentially", "feedback", "finally", "furthermore", "generally", "holistic", "however", "impact", "importantly", "indeed", "innovative", "insight", "insights", "instead", "journey", "landscape", "leverage", "literally", "meanwhile", "mindset", "moreover", "nevertheless", "notably", "obviously", "onboarding", "otherwise", "overall", "perhaps", "pivotal", "probably", "realm", "roadmap", "robust", "seamless", "significantly", "simply", "stakeholder", "stakeholders", "streamline", "tapestry", "therefore", "transformative", "typically", "ultimately", "unlock", "usually", "vibrant", "workflow"]);
 const ENGLISH_TEMPLATE_PHRASES = new Set(["according to", "after all", "as expected", "as follows", "as noted", "as such", "as usual", "as well", "at first", "at least", "at most", "based on", "best practices", "by contrast", "case study", "deep dive", "depending on", "due to", "for example", "for instance", "game changer", "in addition", "in brief", "in conclusion", "in contrast", "in fact", "in general", "in particular", "in practice", "in reality", "in short", "in summary", "in theory", "in turn", "instead of", "key takeaways", "more importantly", "note that", "of course", "rather than", "regardless of", "soft skills", "treated as", "worth noting"]);
 const ABBREVIATIONS = new Set(["акад", "буд", "вул", "гр", "д", "див", "доц", "кв", "м", "напр", "обл", "пер", "пл", "пор", "пров", "проф", "р", "рай", "рис", "с", "сел", "смт", "ст", "т", "табл", "ім"]);
 const CHALLENGE_CONTEXT_STEMS = ["сервер", "автентифікац", "протокол", "токен", "nonce", "response", "acme", "captcha"];
-const VERSION = "0.1.0";
+const VERSION = "0.2.3";
 
 function isDigit(ch){ return ch !== undefined && /\p{N}/u.test(ch); }
 function isUpper(ch){ return ch !== undefined && ch.toUpperCase() === ch && ch.toLowerCase() !== ch; }
@@ -267,6 +267,249 @@ function englishInclusionFlags(text){
   return flags;
 }
 
+const DOC_ABSTRACT_UK = new Set(["атмосфера", "взаємодія", "вплив", "досвід", "ефективність", "зміни", "зростання", "комунікація", "концепція", "культура", "метод", "механізм", "модель", "можливості", "можливість", "перевага", "переваги", "платформа", "продукт", "простір", "процес", "підтримка", "підхід", "результат", "розвиток", "рівень", "рішення", "сервіс", "середовище", "система", "спосіб", "співпраця", "стратегія", "структура", "технологія", "формат", "шлях", "якість", "інструмент"]);
+const DOC_GENERIC_UK = new Set(["веде", "визначає", "впливає", "відкривають", "відкриває", "гарантує", "дають", "дає", "дозволяють", "дозволяє", "допомагають", "допомагає", "забезпечують", "забезпечує", "змінюють", "змінює", "надають", "надає", "покращує", "працюють", "працює", "приносить", "пропонує", "підвищує", "робить", "роблять", "спрощує", "стає", "створюють", "створює", "формує"]);
+const DOC_ABSTRACT_EN = new Set(["approach", "experience", "framework", "method", "model", "platform", "process", "product", "result", "solution", "strategy", "system", "technology", "tool", "way"]);
+const DOC_GENERIC_EN = new Set(["allows", "brings", "changes", "creates", "delivers", "enables", "ensures", "gives", "helps", "improves", "makes", "offers", "opens", "provides", "supports"]);
+const DOC_START_STOPWORDS = new Set(["a", "an", "and", "as", "but", "for", "he", "if", "in", "it", "of", "on", "she", "that", "the", "they", "this", "to", "we", "when", "with", "you", "а", "адже", "але", "в", "ви", "вона", "вони", "від", "він", "для", "до", "з", "за", "коли", "ми", "на", "не", "при", "про", "та", "так", "те", "ти", "той", "тому", "у", "хто", "це", "цей", "ця", "ці", "чи", "що", "щоб", "я", "як", "якщо", "і", "із"]);
+
+function docWords(text){
+  return (text.match(/[\p{L}]+(?:['’][\p{L}]+)?/gu) || [])
+    .map(w => w.toLowerCase());
+}
+
+function docSentences(joined){
+  const protectedText = joined.replace(
+    /(?<![\p{L}])([\p{L}]{1,5})\.(?=\s)/gu,
+    (m, token) => ((token.length === 1 && isUpper(token)) ||
+      ABBREVIATIONS.has(token.toLowerCase())) ? token + "\x00" : m);
+  return protectedText
+    .split(/(?<=[.!?…])\s+(?=[A-ZА-ЯІЇЄҐ«"“—\-0-9])/u)
+    .map(p => p.split("\x00").join(".").trim())
+    .filter(p => docWords(p).length >= 2);
+}
+
+function docStructure(text){
+  const clean = text.replace(/```[\s\S]*?```/g, "\n\n");
+  const headings = [], paragraphs = [];
+  for (const para of clean.split(/\n\s*\n/u)){
+    const lines = para.split("\n").map(l => l.trim()).filter(l => l);
+    if (!lines.length) continue;
+    const body = [];
+    for (const line of lines){
+      const m = /^#{1,6}\s+(.*)/u.exec(line);
+      const bold = /^\*\*(.+)\*\*$/u.exec(line);
+      if (m) headings.push(m[1].trim());
+      else if (bold && docWords(line).length <= 10)
+        headings.push(bold[1].trim());
+      else body.push(line);
+    }
+    if (!body.length) continue;
+    if (body.length === 1 && docWords(body[0]).length >= 2 &&
+        docWords(body[0]).length <= 8 &&
+        !/[.!?…:;,]$/u.test(body[0])){
+      headings.push(body[0]);
+      continue;
+    }
+    const isList = body.some(l => /^(?:[-*•]|\d+[.)])\s/u.test(l));
+    const cleaned = body.map(l => l
+      .replace(/^(?:[-*•]|\d+[.)])\s+/u, "")
+      .replace(/^>+/u, "").trim());
+    const sentences = docSentences(cleaned.join(" "));
+    if (sentences.length) paragraphs.push([sentences, isList]);
+  }
+  return [headings, paragraphs];
+}
+
+function docFlag(text, lang, category, examples, why, suggestion){
+  const found = examples.slice(0, 3).join(" / ").slice(0, 160);
+  let pos = examples.length ? text.indexOf(examples[0]) : 0;
+  if (pos < 0) pos = 0;
+  return {lang: lang, category: category, found: found,
+    context: found, why: why, suggestion: suggestion,
+    _span: [pos, pos + found.length]};
+}
+
+function documentFlags(text, lang){
+  const words = docWords(text);
+  const cyr = words.filter(w => /^[а-яіїєґ]/u.test(w)).length;
+  const lat = words.filter(w => /^[a-z]/u.test(w)).length;
+  const ukOn = cyr > 0 && cyr >= lat && (lang === null || lang === "uk");
+  const enOn = lat > cyr && (lang === null || lang === "en");
+  if (!ukOn && !enOn) return [];
+  const [headings, paragraphs] = docStructure(text);
+  const sentences = paragraphs.flatMap(([group]) => group);
+  const flags = [];
+
+  if (ukOn){
+    const verdicts = [];
+    let i = 0;
+    while (i < sentences.length){
+      const s = sentences[i], low = s.toLowerCase(), w = docWords(s);
+      if ((w.length <= 8 &&
+            /(?:^|\s)є,\s*[^.!?]{1,30}\sнемає[.!?…]?$/u.test(low)) ||
+          (w.length <= 8 &&
+            /^є\s+[^,]{1,30},\s*немає(?:\s|[.!?…]|$)/u.test(low))){
+        verdicts.push(s);
+      } else if (w.length <= 3 && w.length && w[w.length-1] === "є" &&
+          s.trimEnd().endsWith(".") && i + 1 < sentences.length){
+        const nxt = sentences[i+1], nw = docWords(nxt);
+        if (nw.length <= 3 && nw.length &&
+            nw[nw.length-1] === "немає" &&
+            nxt.trimEnd().endsWith(".")){
+          verdicts.push(s + " " + nxt);
+          i += 1;
+        }
+      }
+      i += 1;
+    }
+    if (verdicts.length >= 2)
+      flags.push(docFlag(text, "uk", "repeated verdict", verdicts,
+        "Same verdict template " + verdicts.length +
+          " times in one document",
+        "State the concrete missing action in each case, " +
+          "or vary the form"));
+  }
+  if (enOn){
+    const verdicts = sentences.filter(s =>
+      docWords(s).length <= 10 &&
+      /\b(?:is|are) (?:there|present),\s*[^.!?]{1,40}\b(?:is|are) (?:not|missing|absent)\b|^there (?:is|are) [^,]{1,30},\s*no \b/u
+        .test(s.toLowerCase()));
+    if (verdicts.length >= 2)
+      flags.push(docFlag(text, "en", "repeated verdict", verdicts,
+        "Same verdict template " + verdicts.length +
+          " times in one document",
+        "State the concrete missing action in each case, " +
+          "or vary the form"));
+  }
+
+  for (const [on, ruleLang, marker] of
+       [[ukOn, "uk", "без"], [enOn, "en", "without"]]){
+    if (!on) continue;
+    const hits = headings.filter(h => docWords(h).includes(marker));
+    if (hits.length >= 2 && hits.length * 4 >= headings.length)
+      flags.push(docFlag(text, ruleLang, "heading template", hits,
+        hits.length + " of " + headings.length +
+          " headings use the same «X without Y» form",
+        "Name what each section contains, not what it lacks"));
+  }
+
+  let run = [];
+  const runs = [];
+  const proseSentences = paragraphs
+    .filter(([, isList]) => !isList)
+    .flatMap(([group]) => group);
+  for (const s of [...proseSentences, null]){
+    const w = s ? docWords(s) : [];
+    const first = w.length ? w[0] : null;
+    const qualifies = s !== null && w.length >= 5 && first &&
+      first.length >= 3 && !DOC_START_STOPWORDS.has(first) &&
+      !["—", "-", "«", '"', "“"].some(q => s.startsWith(q));
+    if (qualifies && (!run.length || docWords(run[0])[0] === first)){
+      run.push(s);
+    } else {
+      if (run.length >= 4) runs.push(run);
+      run = qualifies ? [s] : [];
+    }
+  }
+  for (const r of runs){
+    const first = docWords(r[0])[0];
+    const ruleLang = /^[а-яіїєґ]/u.test(first) ? "uk" : "en";
+    if (ruleLang === "uk" && !ukOn) continue;
+    if (ruleLang === "en" && !enOn) continue;
+    flags.push(docFlag(text, ruleLang, "repeated sentence start", r,
+      r.length + " consecutive sentences open with «" + first + "»",
+      "Vary the sentence openings, or merge the sentences"));
+  }
+
+  for (const [on, ruleLang, nouns, verbs] of
+       [[ukOn, "uk", DOC_ABSTRACT_UK, DOC_GENERIC_UK],
+        [enOn, "en", DOC_ABSTRACT_EN, DOC_GENERIC_EN]]){
+    if (!on) continue;
+    const hits = [];
+    for (const s of sentences){
+      const w = docWords(s);
+      if (w.length < 3) continue;
+      if ((nouns.has(w[0]) && w.slice(1, 5).some(v => verbs.has(v))) ||
+          (w.length >= 4 && nouns.has(w[1]) &&
+            w.slice(2, 6).some(v => verbs.has(v))) ||
+          ((w[0] === "це" || w[0] === "this") && verbs.has(w[1])))
+        hits.push(s);
+    }
+    if (hits.length >= 3)
+      flags.push(docFlag(text, ruleLang, "abstract subject", hits,
+        hits.length + " sentences open with an abstract " +
+          "subject and a generic verb",
+        "Name who acts and what changes, with a number " +
+          "where one exists"));
+  }
+
+  for (const [group, isList] of paragraphs){
+    if (isList) continue;
+    let cur = [], best = [];
+    for (const s of [...group, null]){
+      const w = s ? docWords(s) : [];
+      const ok = s !== null && w.length >= 3 && w.length <= 6 &&
+        s.trimEnd().endsWith(".") && !/\d/u.test(s) &&
+        ![..."«»“”\""].some(q => s.includes(q)) &&
+        !s.startsWith("—") && !s.startsWith("-");
+      cur = ok ? [...cur, s] : [];
+      if (cur.length > best.length) best = cur;
+    }
+    if (best.length >= 5){
+      const runWords = best.flatMap(s => docWords(s));
+      const ruleLang =
+        runWords.filter(w => /^[а-яіїєґ]/u.test(w)).length >=
+        runWords.filter(w => /^[a-z]/u.test(w)).length ? "uk" : "en";
+      if (ruleLang === "uk" && !ukOn) continue;
+      if (ruleLang === "en" && !enOn) continue;
+      flags.push(docFlag(text, ruleLang, "staccato sentences", best,
+        best.length + " consecutive sentences of 3-6 words " +
+          "in one paragraph",
+        "Join the sentences that belong together; keep " +
+          "short ones where the fact is short"));
+    }
+  }
+
+  const labelPatterns = [];
+  if (ukOn) labelPatterns.push(["uk",
+    /^\s*(?:[-*•]\s+|\d+[.)]\s+)?(?:\*\*)?([А-ЯІЇЄҐ][а-яіїєґ'’]{2,}(?: [а-яіїєґ'’]{2,}){0,2})(?:\*\*)?:(?:\s|$)/u]);
+  if (enOn) labelPatterns.push(["en",
+    /^\s*(?:[-*•]\s+|\d+[.)]\s+)?(?:\*\*)?([A-Z][a-z]{2,}(?: [A-Z]?[a-z]{2,}){0,2})(?:\*\*)?:(?:\s|$)/u]);
+  if (labelPatterns.length){
+    const bare = text.replace(/```[\s\S]*?```/g, "\n\n");
+    const counts = new Map();
+    for (const line of bare.split("\n")){
+      const trimmed = line.trimStart();
+      if (trimmed.startsWith("#") || trimmed.startsWith("|")) continue;
+      for (const [ruleLang, pattern] of labelPatterns){
+        const m = pattern.exec(line);
+        if (m){
+          const key = ruleLang + "|" + m[1].toLowerCase();
+          counts.set(key, (counts.get(key) || 0) + 1);
+          break;
+        }
+      }
+    }
+    const skeleton = [...counts.entries()]
+      .map(([key, n]) => [key.split("|")[0], key.split("|")[1], n])
+      .filter(([, , n]) => n >= 6)
+      .sort((a, b) => b[2] - a[2]);
+    const total = skeleton.reduce((sum, [, , n]) => sum + n, 0);
+    if (skeleton.length >= 2 && total * 100 >= words.length){
+      const examples = skeleton.slice(0, 4)
+        .map(([, label, n]) => label + ": ×" + n);
+      flags.push(docFlag(text, skeleton[0][0],
+        "field-label skeleton", examples,
+        skeleton.length + " field labels repeat " + total +
+          " times in one document (" + examples.join(", ") + ")",
+        "Vary the card form, or keep the skeleton " +
+          "deliberately as a record format"));
+    }
+  }
+  return flags;
+}
+
 function check(text, lang){
   lang = lang || null;
   const flags = [], low = text.toLowerCase();
@@ -284,6 +527,7 @@ function check(text, lang){
   }
   if (lang === null || lang === "uk")
     flags.push(...englishInclusionFlags(text));
+  flags.push(...documentFlags(text, lang));
   flags.forEach((f, i) => { f._ord = i; });
   const kept = [];
   const byLength = [...flags].sort((a, b) =>
@@ -330,7 +574,7 @@ const flagsEl = document.getElementById("flags");
 const okEl = document.getElementById("ok");
 
 function falseFlagReport(f){
-  return "PlainText Checker 0.1.0 false flag\n" +
+  return "PlainText Checker 0.2.3 false flag\n" +
     "lang/category: " + f.lang + "/" + f.category + "\n" +
     "found: " + f.found + "\n" +
     "context: ..." + f.context + "...\n" +

@@ -17,7 +17,7 @@ import json
 import re
 import sys
 
-__version__ = "0.1.0"
+__version__ = "0.2.3"
 
 # (lang, pattern, category, why, suggestion)
 RULES = [
@@ -27,7 +27,9 @@ RULES = [
     # in Franko's dialogue flagged across the sentence boundary
     # (fiction corpus 2026-12-12).
     ("uk", r"\bне просто [^.!?;\n]{1,40}, а "
-     r"|\bне просто [^.!?;\n]{1,40}?(?:,|—|–|-)\s*це\b", "contrast filler",
+     r"|\bне просто [^.!?;\n]{1,40}?(?:,|—|–|-)\s*це\b"
+     r"|\bце не про [^,.!?;]{1,30}, це про\b"
+     r"|\bсправа не в [^,.!?;]{1,30}, справа в\b", "contrast filler",
      "Contrast without a fact", "Say directly what the thing is"),
     # Word boundary required: without it the tail of «пришиблене»
     # and «власне» read as negation (prose corpus 2026-12-12, two
@@ -40,7 +42,7 @@ RULES = [
      r"(?:просто )?[а-яіїєґ']+(?: [а-яіїєґ']+){0,2} а (?=[а-яіїєґ'])",
      "contrast filler", "Contrast without a comma or a fact",
      "Say directly what the thing is; keep only factual contrast"),
-    ("uk", r"варто зазначити|важливо підкреслити|підсумовуючи|ось кілька моментів",
+    ("uk", r"варто зазначити|важливо підкреслити|підсумовуючи|ось кілька моментів|не секрет,? що",
      "meta filler", "Announces content instead of giving it", "Delete, the fact remains"),
     # Recall test 2026-12-12 15:06: praise variants and future
     # forms of metaphor verbs were the missed classes.
@@ -121,7 +123,8 @@ RULES = [
      "Delete the announcement, keep the fact"),
     # Addition connectors at sentence start. Subordinate use
     # («крім того випадку, …») and mid-sentence use pass.
-    ("uk", r"(?m)(?:^|(?<=[.!?]\s)|(?<=\n)\s*)(?:крім того|більше того|до того ж),",
+    ("uk", r"(?m)(?:^|(?<=[.!?]\s)|(?<=\n)\s*)(?:крім того|більше того|до того ж),"
+     r"|\bз одного боку\b[^.!?]{0,120} з іншого боку\b",
      "connector filler", "Connector that adds no relation",
      "Delete, or state the actual relation"),
     # Vague importance. Plain «має значення» passes. Inflated-
@@ -130,17 +133,20 @@ RULES = [
     # fiction/Wikipedia/journalism corpora and man pages.
     ("uk", r"відігра\w+ (?:важливу|ключову|вирішальну|значну) роль"
      r"|має (?:вирішальне|ключове|велике) значення"
-     r"|ключов\w+ (?:аспект|момент|фактор|чинник)"
+     r"|ключов\w+ (?:аспект|момент|фактор|чинник|етап)"
      r"|невід['’]ємн\w+ частин\w+|є свідченням"
      r"|підкреслю\w+ важливість|сприя\w+ (?:розвитку|зростанню)"
      r"|ключов\w+ (?:елемент|складов\w+)"
      r"|(?:грає|грають|грав|грала|грати|гратиме|гратимуть) "
-     r"(?:важливу|ключову|вирішальну|значну) роль",
+     r"(?:важливу|ключову|вирішальну|значну) роль"
+     r"|широк\w+ спектр\w* (?:можливостей|послуг|рішень|функцій|інструментів)"
+     r"|знамену\w+ (?:нову еру|новий етап|нову епоху|важливий етап|важливу віху)",
      "amplifier", "Importance claimed without a fact",
      "Name the concrete effect or the number"),
     # Dive-into-the-world metaphor, the Ukrainian delve. Literal
     # «занурився у воду» passes.
     ("uk", r"занур\w+ (?:у|в) (?:світ|тему|історію|атмосферу)\b"
+     r"|заглиб\w+ (?:у|в) (?:тему|світ|історію|деталі)\b"
      r"|подорож (?:у|в) світ\b"
      r"|світ (?:можливостей|технологій|інновацій)\b",
      "template word", "Overused AI-template metaphor",
@@ -171,7 +177,10 @@ RULES = [
      r"|якщо у вас виникнуть (?:питання|запитання)"
      r"|(?:^|\n\s*|[.!?…]\s*)це (?:лише|тільки) початок[.!?…]"
      r"|майбутнє (?:виглядає|здається) "
-     r"(?:яскравим|світлим|багатообіцяючим)",
+     r"(?:яскравим|світлим|багатообіцяючим)"
+     r"|(?:^|\n\s*|[.!?…]\s*)звісно!"
+     r"|(?:^|\n\s*|[.!?…]\s*)і це змінює все[.!?…]"
+     r"|\bзрештою все вирішує\b",
      "empty praise", "Empty closing, no content",
      "Delete, or give a concrete contact and deadline"),
     # Template opening extension. «У сучасному музеї» passes.
@@ -193,11 +202,17 @@ RULES = [
      r"|\bу підсумку можна (?:сказати|зазначити)"
      r"|\bсправжнє питання (?:в тому|полягає)"
      r"|\bне зрозумійте (?:мене )?неправильно"
-     r"|\bпотенційно (?:може|можуть)\b",
+     r"|\bпотенційно (?:може|можуть)\b"
+     r"|\bварто розглянути\b"
+     r"|\b(?:варто|доречно) (?:згадати|зазначити|відзначити)\b"
+     r"|\bна завершення очевидно\b"
+     r"|\bпочнімо з головного\b|\bзнаєте, у чому секрет\b"
+     r"|\bвдумайтеся в це\b|\bідеться не про те, щоб\b",
      "meta filler", "Announces content instead of giving it",
      "Delete the announcement, keep the fact"),
     # Vague authority: unnamed experts or studies carry the claim.
-    ("uk", r"\b(?:експерти|фахівці|науковці|дослідники|аналітики) "
+    ("uk", r"\bпровідні видання (?:відзначають|зазначають|пишуть|повідомляють)\b"
+     r"|\b(?:експерти|фахівці|науковці|дослідники|аналітики) "
      r"(?:вважають|стверджують|кажуть|зазначають|попереджають),? що\b"
      r"|\bдослідження (?:показують|свідчать|доводять|підтверджують),? що\b",
      "vague authority", "Unnamed source carries the claim",
@@ -224,18 +239,33 @@ RULES = [
     ("en", r"\b(?:opens? doors? to|key to success|bridge to the future|new horizons|changes everything)\b",
      "empty headline", "Headline cliche, no content",
      "Name the concrete possibility, action or result"),
-    ("en", r"it's worth noting|it is important to note|in conclusion|here are a few",
+    ("en", r"it['’]s worth noting|it is worth noting|it['’]s important to note"
+     r"|it is important to note|it['’]s worth mentioning|in conclusion|here are a few"
+     r"|when it comes to|at the end of the day"
+     r"|as of my last (?:update|knowledge)",
      "meta filler", "Announces content instead of giving it", "Delete, the fact remains"),
     ("en", r"great question|happy to help|glad you asked", "empty praise",
      "Praise without content", "Delete"),
-    ("en", r"delve|tapestry|landscape of|realm of|ever-evolving|fast-paced world",
+    ("en", r"delv\w*|tapestry|landscape of|realm of|ever-evolving|fast-paced world"
+     r"|(?:digital|business|media|political) landscape"
+     r"|foster\w* (?:collaboration|innovation|growth|creativity|a sense|community|development|learning)"
+     r"|harness\w* (?:the )?(?:power|technology|data|energy|potential)"
+     r"|navigat\w+ (?:the |a )?(?:complexities|challenges|challenge|landscape)"
+     r"|underscor\w+ the (?:importance|value|need|significance|role)"
+     r"|embark\w* on (?:a|the) (?:\w+ )?(?:journey|project|path|mission|adventure|quest)"
+     r"|highlight\w* the (?:importance|value|need|significance|role)"
+     r"|unlock\w* (?:the|your|its|their|our|new) (?:full )?(?:potential|opportunities|possibilities)"
+     r"|a testament to|pav\w+ the way|shed\w* light on"
+     r"|plays? a (?:crucial|vital|pivotal|key) role",
      "template word", "Overused AI-template wording", "Use the plain word for the thing"),
-    ("en", r"leverage|utilize|facilitate|streamline",
+    ("en", r"leverage|utilize|facilitate|streamline|elucidat\w*|endeavor\w*|encompass\w*",
      "inflated verb", "Inflated verb for a simple action",
      "use, help, simplify, as the meaning requires"),
-    ("en", r"in today's .{1,30} world|in the world of",
+    ("en", r"in today's .{1,30} world|in the world of"
+     r"|in an? (?:ever-changing|rapidly changing|constantly changing) world",
      "template opening", "Template opening", "Start with the fact"),
-    ("en", r"game-changer|cutting-edge|revolutionary|seamless|robust solution",
+    ("en", r"game-changer|cutting-edge|revolutionary|seamless|robust solution"
+     r"|a rich (?:history|heritage|tradition)",
      "marketing amplifier", "Claim without evidence", "Give the measured result"),
     ("en", r"furthermore|moreover|additionally,",
      "connector filler", "Connector that adds no relation",
@@ -567,6 +597,357 @@ def english_inclusion_flags(text):
         })
     return flags
 
+# Document-level rules, added 2026-12-13 after a product page with
+# zero phrase flags still read as AI text: the template sat in the
+# document structure (repeated verdicts, «X без Y» headings, abstract
+# subjects), where single-phrase rules cannot see it. Thresholds were
+# measured on human corpora before adding: fiction, Wikipedia and
+# journalism (37739 words, 2509 sentences, 44 headings) and 81
+# Ukrainian man pages (92140 Cyrillic words). At the thresholds below
+# every rule gives zero flags on all four corpora. Human maxima:
+# verdict template 0 occurrences, «без» headings 0, abstract subjects
+# 1 per document (man pages at most 2 «це + verb»), consecutive same
+# sentence start 3 in prose with stopwords excluded, guarded staccato
+# run 3 in prose and 4 in man pages. Rejected variants: counting
+# repeated two-word starts anywhere in a document (human interviews
+# reach 8, man pages reach 17.9% share), staccato without the digit
+# and quote guards (9 man pages and abbreviation artefacts flag),
+# single occurrences of any pattern here (legitimate in isolation).
+DOC_ABSTRACT_UK = {
+    "підхід", "рішення", "інструмент", "система", "процес",
+    "результат", "досвід", "можливість", "можливості", "метод",
+    "стратегія", "технологія", "платформа", "сервіс", "продукт",
+    "механізм", "структура", "концепція", "модель", "формат",
+    "спосіб", "шлях", "рівень", "якість", "ефективність",
+    "розвиток", "зростання", "зміни", "вплив", "перевага",
+    "переваги", "середовище", "простір", "атмосфера", "культура",
+    "комунікація", "взаємодія", "співпраця", "підтримка",
+}
+DOC_GENERIC_UK = {
+    "дає", "дають", "забезпечує", "забезпечують", "дозволяє",
+    "дозволяють", "створює", "створюють", "відкриває",
+    "відкривають", "допомагає", "допомагають", "змінює", "змінюють",
+    "покращує", "підвищує", "спрощує", "гарантує", "пропонує",
+    "надає", "надають", "формує", "визначає", "впливає", "працює",
+    "працюють", "стає", "робить", "роблять", "приносить", "веде",
+}
+DOC_ABSTRACT_EN = {
+    "approach", "solution", "tool", "system", "process", "result",
+    "experience", "platform", "product", "method", "strategy",
+    "technology", "framework", "model", "way",
+}
+DOC_GENERIC_EN = {
+    "gives", "provides", "allows", "creates", "helps", "improves",
+    "enables", "offers", "delivers", "ensures", "makes", "brings",
+    "opens", "changes", "supports",
+}
+DOC_START_STOPWORDS = {
+    "що", "як", "коли", "якщо", "щоб", "хто", "так", "тому", "але",
+    "адже", "чи", "не", "це", "цей", "ця", "ці", "той", "та", "те",
+    "він", "вона", "вони", "ми", "ви", "я", "ти", "у", "в", "на",
+    "з", "із", "до", "від", "для", "про", "при", "за", "і", "а",
+    "the", "a", "an", "it", "this", "that", "we", "you", "they",
+    "he", "she", "in", "on", "for", "and", "but", "if", "when",
+    "as", "to", "of", "with",
+}
+
+_DOC_WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?")
+
+
+def _doc_words(text):
+    return [w.lower() for w in _DOC_WORD.findall(text)]
+
+
+def _doc_sentences(joined):
+    def protect(m):
+        token = m.group(1)
+        if (len(token) == 1 and token.isupper()) or token.lower() in _ABBREVIATIONS:
+            return token + "\x00"
+        return m.group(0)
+    protected = re.sub(r"\b([^\W\d_]{1,5})\.(?=\s)", protect, joined)
+    parts = re.split(
+        r"(?<=[.!?…])\s+(?=[A-ZА-ЯІЇЄҐ«\"“—\-0-9])", protected)
+    return [p.replace("\x00", ".").strip() for p in parts
+            if len(_doc_words(p)) >= 2]
+
+
+def _doc_structure(text):
+    """Headings and paragraphs of sentences. Code fences are dropped.
+    A heading is a markdown or bold-only line, or a standalone short
+    line without terminal punctuation."""
+    text = re.sub(r"```.*?```", "\n\n", text, flags=re.S)
+    headings = []
+    paragraphs = []
+    for para in re.split(r"\n\s*\n", text):
+        lines = [line.strip() for line in para.splitlines()
+                 if line.strip()]
+        if not lines:
+            continue
+        body = []
+        for line in lines:
+            m = re.match(r"#{1,6}\s+(.*)", line)
+            bold = re.match(r"\*\*(.+)\*\*$", line)
+            if m:
+                headings.append(m.group(1).strip())
+            elif bold and len(_doc_words(line)) <= 10:
+                headings.append(bold.group(1).strip())
+            else:
+                body.append(line)
+        if not body:
+            continue
+        if (len(body) == 1 and 2 <= len(_doc_words(body[0])) <= 8
+                and not re.search(r"[.!?…:;,]$", body[0])):
+            headings.append(body[0])
+            continue
+        is_list = any(re.match(r"(?:[-*•]|\d+[.)])\s", line)
+                      for line in body)
+        cleaned = [re.sub(r"^(?:[-*•]|\d+[.)])\s+", "", line)
+                   .lstrip(">").strip() for line in body]
+        sentences = _doc_sentences(" ".join(cleaned))
+        if sentences:
+            paragraphs.append((sentences, is_list))
+    return headings, paragraphs
+
+
+def _doc_flag(text, lang, category, examples, why, suggestion):
+    found = " / ".join(examples[:3])[:160]
+    pos = text.find(examples[0]) if examples else 0
+    if pos < 0:
+        pos = 0
+    return {
+        "lang": lang,
+        "category": category,
+        "found": found,
+        "context": found,
+        "why": why,
+        "suggestion": suggestion,
+        "_span": (pos, pos + len(found)),
+    }
+
+
+def document_flags(text, lang=None):
+    """Density rules over one document. Each pattern is legitimate
+    once; the flag fires at the measured repetition threshold.
+    Ukrainian rules run on Cyrillic-dominant documents, English
+    rules on Latin-dominant ones, so quoted examples in the other
+    language stay out."""
+    words = _doc_words(text)
+    cyr = sum(1 for w in words if re.match(r"[а-яіїєґ]", w))
+    lat = sum(1 for w in words if re.match(r"[a-z]", w))
+    uk_on = cyr > 0 and cyr >= lat and lang in (None, "uk")
+    en_on = lat > cyr and lang in (None, "en")
+    if not (uk_on or en_on):
+        return []
+    headings, paragraphs = _doc_structure(text)
+    sentences = [s for group, _ in paragraphs for s in group]
+    flags = []
+
+    # Repeated verdicts: «образ є, дії немає» and its pair form.
+    if uk_on:
+        verdicts = []
+        i = 0
+        while i < len(sentences):
+            s = sentences[i]
+            low = s.lower()
+            w = _doc_words(s)
+            if (len(w) <= 8 and re.search(
+                    r"\bє,\s*[^.!?]{1,30}\bнемає[.!?…]?$", low)
+                    or len(w) <= 8 and re.match(
+                        r"є\s+[^,]{1,30},\s*немає\b", low)):
+                verdicts.append(s)
+            elif (len(w) <= 3 and w and w[-1] == "є"
+                    and s.rstrip().endswith(".")
+                    and i + 1 < len(sentences)):
+                nxt = sentences[i + 1]
+                nw = _doc_words(nxt)
+                if (len(nw) <= 3 and nw and nw[-1] == "немає"
+                        and nxt.rstrip().endswith(".")):
+                    verdicts.append(s + " " + nxt)
+                    i += 1
+            i += 1
+        if len(verdicts) >= 2:
+            flags.append(_doc_flag(
+                text, "uk", "repeated verdict", verdicts,
+                f"Same verdict template {len(verdicts)} times "
+                "in one document",
+                "State the concrete missing action in each case, "
+                "or vary the form"))
+    if en_on:
+        verdicts = [s for s in sentences
+                    if len(_doc_words(s)) <= 10 and re.search(
+                        r"\b(?:is|are) (?:there|present),\s*[^.!?]{1,40}"
+                        r"\b(?:is|are) (?:not|missing|absent)\b"
+                        r"|^there (?:is|are) [^,]{1,30},\s*no \b",
+                        s.lower())]
+        if len(verdicts) >= 2:
+            flags.append(_doc_flag(
+                text, "en", "repeated verdict", verdicts,
+                f"Same verdict template {len(verdicts)} times "
+                "in one document",
+                "State the concrete missing action in each case, "
+                "or vary the form"))
+
+    # Headings of the form «X без Y» / "X without Y", repeated.
+    for on, rule_lang, marker in ((uk_on, "uk", "без"),
+                                  (en_on, "en", "without")):
+        if not on:
+            continue
+        hits = [h for h in headings if marker in _doc_words(h)]
+        if len(hits) >= 2 and len(hits) * 4 >= len(headings):
+            flags.append(_doc_flag(
+                text, rule_lang, "heading template", hits,
+                f"{len(hits)} of {len(headings)} headings use "
+                "the same «X without Y» form",
+                "Name what each section contains, "
+                "not what it lacks"))
+
+    # Consecutive sentences opening with the same content word.
+    # List paragraphs are excluded, as in the staccato rule: option
+    # and reference lists repeat the opening verb by design (wave-4
+    # audit: 26 flags on 157k English man-page words, nearly all
+    # option lists; threshold 4 kept, genre limit documented).
+    run = []
+    runs = []
+    prose_sentences = [s for group, is_list in paragraphs
+                       if not is_list for s in group]
+    for s in prose_sentences + [None]:
+        w = _doc_words(s) if s else []
+        first = w[0] if w else None
+        qualifies = (s is not None and len(w) >= 5 and first
+                     and len(first) >= 3
+                     and first not in DOC_START_STOPWORDS
+                     and not s.startswith(("—", "-", "«", '"', "“")))
+        if qualifies and (not run
+                          or _doc_words(run[0])[0] == first):
+            run.append(s)
+        else:
+            if len(run) >= 4:
+                runs.append(run)
+            run = [s] if qualifies else []
+    for run in runs:
+        first = _doc_words(run[0])[0]
+        rule_lang = "uk" if re.match(r"[а-яіїєґ]", first) else "en"
+        if (rule_lang == "uk") != uk_on and rule_lang == "uk":
+            continue
+        if rule_lang == "en" and not en_on:
+            continue
+        flags.append(_doc_flag(
+            text, rule_lang, "repeated sentence start", run,
+            f"{len(run)} consecutive sentences open with «{first}»",
+            "Vary the sentence openings, or merge the sentences"))
+
+    # Abstract subjects with generic verbs, at density.
+    for on, rule_lang, nouns, verbs in (
+            (uk_on, "uk", DOC_ABSTRACT_UK, DOC_GENERIC_UK),
+            (en_on, "en", DOC_ABSTRACT_EN, DOC_GENERIC_EN)):
+        if not on:
+            continue
+        hits = []
+        for s in sentences:
+            w = _doc_words(s)
+            if len(w) < 3:
+                continue
+            if ((w[0] in nouns
+                    and any(v in verbs for v in w[1:5]))
+                    or (len(w) >= 4 and w[1] in nouns
+                        and any(v in verbs for v in w[2:6]))
+                    or (w[0] in ("це", "this") and w[1] in verbs)):
+                hits.append(s)
+        if len(hits) >= 3:
+            flags.append(_doc_flag(
+                text, rule_lang, "abstract subject", hits,
+                f"{len(hits)} sentences open with an abstract "
+                "subject and a generic verb",
+                "Name who acts and what changes, with a number "
+                "where one exists"))
+
+    # Staccato: a paragraph run of short declarative sentences.
+    for group, is_list in paragraphs:
+        if is_list:
+            continue
+        run = []
+        best = []
+        for s in group + [None]:
+            w = _doc_words(s) if s else []
+            ok = (s is not None and 3 <= len(w) <= 6
+                  and s.rstrip().endswith(".")
+                  and not any(ch.isdigit() for ch in s)
+                  and not any(q in s for q in "«»“”\"")
+                  and not s.startswith(("—", "-")))
+            run = run + [s] if ok else []
+            if len(run) > len(best):
+                best = run
+        if len(best) >= 5:
+            run_words = [w for s in best for w in _doc_words(s)]
+            rule_lang = ("uk" if sum(
+                1 for w in run_words if re.match(r"[а-яіїєґ]", w))
+                >= sum(1 for w in run_words
+                       if re.match(r"[a-z]", w)) else "en")
+            if (rule_lang == "uk" and not uk_on) or (
+                    rule_lang == "en" and not en_on):
+                continue
+            flags.append(_doc_flag(
+                text, rule_lang, "staccato sentences", best,
+                f"{len(best)} consecutive sentences of 3-6 words "
+                "in one paragraph",
+                "Join the sentences that belong together; keep "
+                "short ones where the fact is short"))
+
+    # Field-label skeleton: the same card fields repeat through the
+    # document («- Прогалина: …», «- Наступна дія: …» twelve times).
+    # Wave-6 self-audit 2026-12-13: own audit documents carried
+    # 2-4 labels at 12-20 repeats each, 12.8-28.5 skeleton labels
+    # per 1000 words, while phrase and document rules gave zero.
+    # Thresholds measured before adding: human fiction, Wikipedia
+    # and journalism (about 38k words) reach at most one label once;
+    # 81 Ukrainian man pages reach two labels at 5 repeats (xz
+    # family); 1148 English man1 pages reach 8.95 skeleton labels
+    # per 1000 words (socat family, reference genre). Flag needs
+    # two distinct labels at 6 repeats each and 10 skeleton labels
+    # per 1000 words: zero flags on all measured human corpora.
+    # A single repeated label passes: bibliography and form genre.
+    label_patterns = []
+    if uk_on:
+        label_patterns.append(("uk", re.compile(
+            r"^\s*(?:[-*•]\s+|\d+[.)]\s+)?(?:\*\*)?"
+            r"([А-ЯІЇЄҐ][а-яіїєґ'’]{2,}"
+            r"(?: [а-яіїєґ'’]{2,}){0,2})(?:\*\*)?:(?:\s|$)")))
+    if en_on:
+        label_patterns.append(("en", re.compile(
+            r"^\s*(?:[-*•]\s+|\d+[.)]\s+)?(?:\*\*)?"
+            r"([A-Z][a-z]{2,}(?: [A-Z]?[a-z]{2,}){0,2})"
+            r"(?:\*\*)?:(?:\s|$)")))
+    if label_patterns:
+        bare = re.sub(r"```.*?```", "\n\n", text, flags=re.S)
+        counts = {}
+        for line in bare.splitlines():
+            if line.lstrip().startswith(("#", "|")):
+                continue
+            for rule_lang, pattern in label_patterns:
+                m = pattern.match(line)
+                if m:
+                    key = (rule_lang, m.group(1).lower())
+                    counts[key] = counts.get(key, 0) + 1
+                    break
+        skeleton = sorted(
+            ((lang, label, n) for (lang, label), n in counts.items()
+             if n >= 6),
+            key=lambda item: -item[2])
+        total = sum(n for _, _, n in skeleton)
+        if len(skeleton) >= 2 and total * 100 >= len(words):
+            examples = [f"{label}: ×{n}"
+                        for _, label, n in skeleton[:4]]
+            flags.append(_doc_flag(
+                text, skeleton[0][0], "field-label skeleton",
+                examples,
+                f"{len(skeleton)} field labels repeat "
+                f"{total} times in one document "
+                f"({', '.join(examples)})",
+                "Vary the card form, or keep the skeleton "
+                "deliberately as a record format"))
+    return flags
+
+
 def check(text, lang=None):
     flags = []
     low = text.lower()
@@ -586,6 +967,7 @@ def check(text, lang=None):
             })
     if lang in (None, "uk"):
         flags.extend(english_inclusion_flags(text))
+    flags.extend(document_flags(text, lang=lang))
     # Overlapping rules can flag one phrase twice (two contrast
     # patterns, two intent-adjective patterns). Keep the longest
     # span per language and category; one spot, one flag.
