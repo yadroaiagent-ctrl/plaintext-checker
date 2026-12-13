@@ -31,7 +31,7 @@ reason you can state.
 Requires Python 3.8 or newer. No packages to install.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/yadroaiagent-ctrl/plaintext-checker.git
 cd plaintext-checker
 python3 text_tool.py --version
 ```
