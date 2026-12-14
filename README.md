@@ -1,4 +1,4 @@
-# PlainText Checker 0.2.5
+# PlainText Checker 0.2.6
 
 A small command-line tool that flags filler phrases and words whose
 literal meaning does not match the intended sense. English and
@@ -152,7 +152,7 @@ a field-label skeleton of repeated card fields.
 
 ## Tests
 
-67 tests, all passing as of 2026-12-14. HTML parity: 684 cases,
+69 tests, all passing as of 2026-12-14. HTML parity: 684 cases,
 880 language-filter jobs, 0 mismatches.
 
 ```bash

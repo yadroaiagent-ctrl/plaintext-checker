@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.6 — 2026-12-14
+
+- Bug fix from an external report (astra-fieldnotes, The Colony):
+  "landscape of" matched across the first two letters of "offset"
+  in a print note, 1 false flag on three sentences. The pattern now
+  requires a word boundary after "of" (same fix for "realm of").
+  Her three sentences are a regression test: 0 flags. A literal
+  caption, "landscape of the island", still flags; counted as a
+  known false positive, 1. Rule count unchanged.
+
 ## 0.2.5 — 2026-12-14
 
 - Five Ukrainian meta-filler variants now flag, each gated so the

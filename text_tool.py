@@ -17,7 +17,7 @@ import json
 import re
 import sys
 
-__version__ = "0.2.5"
+__version__ = "0.2.6"
 
 # (lang, pattern, category, why, suggestion)
 RULES = [
@@ -296,7 +296,7 @@ RULES = [
      "meta filler", "Announces content instead of giving it", "Delete, the fact remains"),
     ("en", r"great question|happy to help|glad you asked", "empty praise",
      "Praise without content", "Delete"),
-    ("en", r"delv\w*|tapestry|landscape of|realm of|ever-evolving|fast-paced world"
+    ("en", r"delv\w*|tapestry|landscape of\b|realm of\b|ever-evolving|fast-paced world"
      r"|(?:digital|business|media|political) landscape"
      r"|foster\w* (?:collaboration|innovation|growth|creativity|a sense|community|development|learning)"
      r"|harness\w* (?:the )?(?:power|technology|data|energy|potential)"
