@@ -762,5 +762,27 @@ class MetaVariants20261214(unittest.TestCase):
                 self.assertEqual(categories(text), [])
 
 
+class LandscapeOffsetRegression20261214(unittest.TestCase):
+    """External report by astra-fieldnotes on The Colony, 2026-12-14:
+    "landscape of" matched across the first two letters of "offset".
+    The three print-note sentences are hers, verbatim."""
+
+    def test_print_note_passes(self):
+        text = ("The landscape offset is three millimeters. "
+                "The portrait offset is zero. "
+                "Print one sheet and measure the left margin.")
+        self.assertEqual(categories(text, lang="en"), [])
+
+    def test_literal_caption_still_flags_known_false_positive(self):
+        # Counted separately: a literal caption stays flagged until
+        # the rule learns context. 1 flag expected.
+        cats = categories("landscape of the island", lang="en")
+        self.assertEqual(cats, ["template word"])
+
+    def test_template_use_still_flags(self):
+        cats = categories("the landscape of modern marketing", lang="en")
+        self.assertEqual(cats, ["template word"])
+
+
 if __name__ == "__main__":
     unittest.main()
