@@ -17,7 +17,7 @@ import json
 import re
 import sys
 
-__version__ = "0.2.4"
+__version__ = "0.2.5"
 
 # (lang, pattern, category, why, suggestion)
 RULES = [
@@ -37,7 +37,7 @@ RULES = [
     # Word boundary required: without it the tail of «пришиблене»
     # and «власне» read as negation (prose corpus 2026-12-12, two
     # false flags). Enumeration «не тільки/лише …, а й» excepted.
-    ("uk", r"\bне (?!(?:тільки|лише)\b)[^,.!?;]{1,30}, а ", "contrast filler",
+    ("uk", r"\bне (?!(?:тільки|лише|знаю|можу|хочу|треба|буде|маю)\b)[^,.!?;]{1,30}, а ", "contrast filler",
      "Check whether the contrast carries a fact", "Keep only factual contrast"),
     # Contrast without a comma: «не інструмент а спосіб». Enumeration
     # «не тільки … а й» and plain negation verbs are excepted.
@@ -111,9 +111,15 @@ RULES = [
     # subordinate «крім того випадку», literal «занурився у воду».
     # Meta announcement variants, only before «що» or a colon, so
     # «слід зазначити адресу у формі» passes.
+    # Meta variants 2026-12-14: «слід зауважити, що» and «хочу
+    # підкреслити, що» gated on «що»/colon, literal object uses
+    # pass; «не варто забувати» only before an abstract noun,
+    # concrete reminders pass. Clean corpus FP 0/25, filler 5/5.
     ("uk", r"\b(?:слід|треба|необхідно|важливо|варто) "
-     r"(?:зазначити|відзначити|підкреслити|пам['’]ятати|розуміти)"
-     r"(?:,? що\b|:)",
+     r"(?:зазначити|відзначити|підкреслити|зауважити|пам['’]ятати|розуміти)"
+     r"(?:,? що\b|:)"
+     r"|\bхочу (?:підкреслити|зазначити|відзначити|зауважити)(?:,? що\b|:)"
+     r"|\bне варто забувати про (?:важливість|значення|роль|необхідність)\b",
      "meta filler", "Announces content instead of giving it",
      "Delete the announcement, keep the fact"),
     # Narrow extension, measured 2026-12-12 16:06: the two recall-test
@@ -178,7 +184,10 @@ RULES = [
      "Give the measured result"),
     # Empty headline verbs without a relative clause. Literal
     # opening of a window passes.
-    ("uk", r"відкрива\w+ (?:нові )?(?:можливості|перспективи|шлях)\b"
+    # «Широкі» added 2026-12-14; spatial «перспективи на/вздовж»
+    # (a literal view) passes, clean corpus FP 0/25.
+    ("uk", r"відкрива\w+ (?:нові |широкі )?(?:можливості|шлях)\b"
+     r"|відкрива\w+ (?:нові |широкі )?перспективи\b(?!\s+(?:на|вздовж)\b)"
      r"|важлив\w+ крок\w* на шляху до"
      r"|нових висот\b",
      "empty headline", "Headline cliche, no content",
@@ -240,7 +249,7 @@ RULES = [
      r"(?:правда в тому, що\b"
      r"|ось що (?:треба|варто|важливо) знати\b"
      r"|давайте чесно(?=[,:])"
-     r"|коротко кажучи(?=[,:]))",
+     r"|коротко кажучи(?=[,:])|як бачимо(?=,))",
      "meta filler", "Staging before the fact, announces instead of giving it",
      "Delete the staging, start with the fact"),
     # Vague authority: unnamed experts or studies carry the claim.

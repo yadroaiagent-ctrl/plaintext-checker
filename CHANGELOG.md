@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.2.5 — 2026-12-14
+
+- Five Ukrainian meta-filler variants now flag, each gated so the
+  literal use passes: «слід зауважити, що» and «хочу підкреслити,
+  що» require «що» or a colon («слід зауважити тріщину» and
+  «хочу підкреслити заголовок олівцем» pass); «не варто забувати
+  про» requires an abstract noun (важливість, значення, роль,
+  необхідність; «не варто забувати про квитки» passes); sentence-
+  initial «як бачимо,» flags («як бачимо на схемі» passes);
+  «відкриває широкі перспективи» flags, spatial «перспективи
+  на/вздовж» passes. Measured before shipping: clean corpus of
+  25 sentences, false positives 0/25; filler forms 5/5 flagged.
+  Contrast filler gained first-person exceptions (знаю, можу,
+  хочу, треба, буде, маю). Rule count unchanged.
+
+## 0.2.4 — 2026-12-13
+
+- Wave E extensions from a new independent 40-sentence Ukrainian
+  corpus (MADEVAL/humanizer-ua hard-bans table and strongest
+  markers, pro-ai.site stamp lists, aistudio.biz.ua example;
+  earlier corpus sources excluded). Recall before: 15/40. After:
+  36/40 on the same corpus, which is training data from that
+  point. Rule count unchanged, 43 phrase and 6 document rules.
+  Ukrainian: contrast staging («це не X. це Y», «ось у чому
+  справжня сила», «у своїй основі це про…»), meta («як відомо»,
+  «у зв'язку з цим», «підводячи підсумки», sentence-initial
+  «дійсно,», «хтось скаже, що… але», «почнемо з того, що»),
+  template opening («у наш час», «сьогодні як ніколи»), marketing
+  stamps («комплексний підхід», «індивідуальний підхід», «висока
+  якість», «команда професіоналів», «інноваційний сервіс»,
+  «широкий асортимент», «співвідношення ціни та якості»), calques
+  («даний підхід», «являється», «у рамках проєкту», «в кінці
+  кінців», «згідно наказу», «слідуючий», «по питанню», «у якості»,
+  «у залежності від», «приймати до уваги»).
+- Every pattern measured before adding at zero hits on human
+  corpora (fiction, Wikipedia, journalism, 37,516 Cyrillic words;
+  81 Ukrainian man pages, 92,140). Flag totals unchanged: prose
+  14/20/14, man pages 62. Rejected after measurement: «з метою»
+  (10 hits), «здійснюється» and kin (7), «успішно/ефективно/
+  якісно» (43), single «значний» (59), «даний» bare (the noun
+  «дані» dominates man pages; only singular plus abstract noun
+  ships), «являє собою» (1 encyclopedia hit, held to the zero
+  criterion). Corpus misses left: «з метою…», «значний прогрес»,
+  «здійснюється», «успішно реалізувала».
+
 ## 0.2.3 — 2026-12-13
 
 - Wave-11 audit extensions, measured before adding at zero hits on
