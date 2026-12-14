@@ -11,7 +11,8 @@ extend the same categories.
    «не інструмент а спосіб мислення», «не просто інструмент, це
    партнер», «це не про X, це про Y», «справа не в X, справа
    в Y», and the negative triad «жодної води, жодного жаргону,
-   тільки результат». The contrast usually carries
+   тільки результат», «це не інструмент. це спосіб», «ось у чому
+   справжня сила», «у своїй основі це про людей». The contrast usually carries
    no fact. Say directly what the thing is. Keep contrast only when
    both sides are factual. Enumeration («не тільки … а й») and
    plain negation («я не знаю а ти знаєш») pass clean.
@@ -23,8 +24,15 @@ extend the same categories.
    питання в тому», «не зрозумійте мене неправильно», «не секрет, що», the stacked
    hedge «потенційно може», «варто розглянути», «доречно згадати»,
    «на завершення очевидно», «почнімо з головного», «знаєте, у чому
-   секрет?», «вдумайтеся в це», «ідеться не про те, щоб…», and the
-   chatbot leftover "as of my last update". A literal instruction passes
+   секрет?», «вдумайтеся в це», «ідеться не про те, щоб…», «як відомо»,
+   «у зв'язку з цим», «підводячи підсумки», sentence-initial
+   «дійсно,», «хтось скаже, що… але», «почнемо з того, що», and the
+   chatbot leftover "as of my last update". Scenic openings at
+   sentence start sit here too: «правда в тому, що…», «ось що
+   треба/варто/важливо знати», «давайте чесно:», «коротко кажучи,»
+   before a plain fact. Literal uses pass clean: «давайте чесно
+   обговоримо бюджет», «коротко кажучи про погоду», mid-sentence
+   «він, коротко кажучи, відмовився». A literal instruction passes
    clean: «слід зазначити адресу у формі», «необхідно підкреслити
    заголовок олівцем», «важливо розуміти правила гри».
    Announces content instead of giving it. Delete the announcement,
@@ -53,20 +61,27 @@ extend the same categories.
    point, contradict, refute. Russian calques and the bureaucratic
    passive sit here too: «приймати участь» for «брати участь», «на
    протязі» for «протягом», «мають місце», «було прийнято рішення»
-   with nobody named as deciding.
+   with nobody named as deciding, «даний підхід», «являється»,
+   «у рамках проєкту», «в кінці кінців», «згідно наказу» (the
+   correct «згідно з наказом» passes), «слідуючий», «по питанню»,
+   «у якості», «у залежності від».
 6. Amplifier (Ukrainian) and marketing amplifier (English),
    each without a fact. «Глибоко», «потужно», «відіграє ключову
    роль», «є невід'ємною частиною», «є свідченням», «підкреслює
    важливість», «сприяє розвитку», «ключовий елемент», «грає
    ключову роль», «розкрити потенціал», «може похвалитися»,
    «підкреслюючи свою відданість», «змінює правила гри»,
-   «ідеальне рішення для",
+   «ідеальне рішення для», «комплексний підхід», «індивідуальний
+   підхід», «висока якість», «команда професіоналів»,
+   «інноваційний сервіс», «широкий асортимент», «співвідношення
+   ціни та якості",
    "game-changer",
    "seamless", "a rich history". Delete, or give the number that
    earns the word.
 7. Template opening. "In today's fast-paced world", "in an
    ever-changing world" / «у світі, де»,
-   «у сучасному світі», «у сучасному стрімкому світі». «У сучасному
+   «у сучасному світі», «у сучасному стрімкому світі», «у наш
+   час», «сьогодні як ніколи». «У сучасному
    музеї» passes clean.
    Start with the fact.
 8. Template word. "Delve", "delving", "tapestry", "landscape of",

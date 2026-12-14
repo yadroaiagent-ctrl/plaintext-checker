@@ -17,7 +17,7 @@ import json
 import re
 import sys
 
-__version__ = "0.2.3"
+__version__ = "0.2.4"
 
 # (lang, pattern, category, why, suggestion)
 RULES = [
@@ -29,7 +29,10 @@ RULES = [
     ("uk", r"\bне просто [^.!?;\n]{1,40}, а "
      r"|\bне просто [^.!?;\n]{1,40}?(?:,|—|–|-)\s*це\b"
      r"|\bце не про [^,.!?;]{1,30}, це про\b"
-     r"|\bсправа не в [^,.!?;]{1,30}, справа в\b", "contrast filler",
+     r"|\bсправа не в [^,.!?;]{1,30}, справа в\b"
+     r"|\bце не [^.!?;\n]{1,40}\.\s*це\b"
+     r"|\bось у чому (?:справжн\w+|головн\w+|суть|сила|секрет|різниця)\b"
+     r"|\bу своїй основі це про\b", "contrast filler",
      "Contrast without a fact", "Say directly what the thing is"),
     # Word boundary required: without it the tail of «пришиблене»
     # and «власне» read as negation (prose corpus 2026-12-12, two
@@ -42,7 +45,10 @@ RULES = [
      r"(?:просто )?[а-яіїєґ']+(?: [а-яіїєґ']+){0,2} а (?=[а-яіїєґ'])",
      "contrast filler", "Contrast without a comma or a fact",
      "Say directly what the thing is; keep only factual contrast"),
-    ("uk", r"варто зазначити|важливо підкреслити|підсумовуючи|ось кілька моментів|не секрет,? що",
+    ("uk", r"варто зазначити|важливо підкреслити|підсумовуючи|ось кілька моментів|не секрет,? що"
+     r"|\bяк відомо,? що\b|\bяк відомо,|\bу зв['’]язку з цим\b"
+     r"|\bпідводячи підсумки\b|\bпідбиваючи підсумки\b"
+     r"|(?:(?<=[.!?]\s)|(?<=\n)\s*|^)дійсно,",
      "meta filler", "Announces content instead of giving it", "Delete, the fact remains"),
     # Recall test 2026-12-12 15:06: praise variants and future
     # forms of metaphor verbs were the missed classes.
@@ -97,7 +103,8 @@ RULES = [
      "empty headline", "Headline cliche, no content", "Name what exactly opened"),
     ("uk", r"\b(?:глибоко|потужно|неймовірно)\b|\bсправді важлив",
      "amplifier", "Amplifier without a fact", "Delete or give a number"),
-    ("uk", r"у світі, де|в епоху|на сьогоднішній день",
+    ("uk", r"у світі, де|в епоху|на сьогоднішній день"
+     r"|\bу наш час\b|\bсьогодні як ніколи\b",
      "template opening", "Template opening", "Start with the fact"),
     # Ukrainian AI-template gaps, added 2026-12-12. Each rule has a
     # near-miss counterexample in the tests: literal instruction,
@@ -160,7 +167,13 @@ RULES = [
      r"|(?:розкри\w+|заді\w+|розблоку\w+) (?:\w+ )?потенціал\w*"
      r"|повний потенціал|(?:може|можуть) похвалитися"
      r"|підкреслюючи (?:свою|його|її|їхню|нашу) "
-     r"(?:відданість|прихильність|готовність|рішучість)",
+     r"(?:відданість|прихильність|готовність|рішучість)"
+     r"|\bкомплексн\w+ (?:підхід|рішення|послуг\w*|обслуговування)\b"
+     r"|\bіндивідуальн\w+ підхід\b|\bвисок\w+ якість\b|\bвисокої якості\b"
+     r"|\bкоманд\w+ професіоналів\b|\bнаші професіонали\b"
+     r"|\bінноваційн\w+ (?:сервіс|підхід|рішення|технологі\w+|продукт|платформ\w*)\b"
+     r"|\bширок\w+ асортимент\w*\b"
+     r"|\bспіввідношення ціни (?:та|і|й) якості\b",
      "marketing amplifier", "Claim without evidence",
      "Give the measured result"),
     # Empty headline verbs without a relative clause. Literal
@@ -207,9 +220,29 @@ RULES = [
      r"|\b(?:варто|доречно) (?:згадати|зазначити|відзначити)\b"
      r"|\bна завершення очевидно\b"
      r"|\bпочнімо з головного\b|\bзнаєте, у чому секрет\b"
-     r"|\bвдумайтеся в це\b|\bідеться не про те, щоб\b",
+     r"|\bвдумайтеся в це\b|\bідеться не про те, щоб\b"
+     r"|\bхтось скаже,? що\b[^.!?]{0,80} але\b"
+     r"|\bпорин(?:айте|аймо|ьте|ьмо)\b|\bпоринаймо\b"
+     r"|\b(?:почнемо|почнімо) з того,? що\b",
      "meta filler", "Announces content instead of giving it",
      "Delete the announcement, keep the fact"),
+    # Scenic openings, added 2026-12-14: staging at sentence start
+    # before a plain fact. Three corpora in a row missed only this
+    # class (5/5, 2/2, 4/4 of the misses); the forms measured zero
+    # in 130329 words of human Ukrainian text (fiction, Wikipedia,
+    # journalism, man pages). Sentence-initial only, and «давайте
+    # чесно» / «коротко кажучи» only before a comma or colon, so
+    # literal uses pass: «давайте чесно обговоримо бюджет»,
+    # «коротко кажучи про погоду», mid-sentence «він, коротко
+    # кажучи, відмовився», «правда в тому розділі», «ось що треба
+    # зробити».
+    ("uk", r"(?m)(?:^|(?<=[.!?…]\s)|(?<=\n))\s*"
+     r"(?:правда в тому, що\b"
+     r"|ось що (?:треба|варто|важливо) знати\b"
+     r"|давайте чесно(?=[,:])"
+     r"|коротко кажучи(?=[,:]))",
+     "meta filler", "Staging before the fact, announces instead of giving it",
+     "Delete the staging, start with the fact"),
     # Vague authority: unnamed experts or studies carry the claim.
     ("uk", r"\bпровідні видання (?:відзначають|зазначають|пишуть|повідомляють)\b"
      r"|\b(?:експерти|фахівці|науковці|дослідники|аналітики) "
@@ -220,7 +253,15 @@ RULES = [
     # Russian calques and bureaucratic passive.
     ("uk", r"\b(?:прийма\w+|прийнят\w+) участь\b|\bна протязі\b"
      r"|\b(?:має|мають|мало|мала|матиме|матимуть) місце\b"
-     r"|\b(?:було )?прийнято рішення\b",
+     r"|\b(?:було )?прийнято рішення\b"
+     r"|\bдан(?:ий|а|е) (?:підхід|метод|спосіб|випадок|момент|етап|варіант|сервіс|продукт|інструмент|текст|документ|проєкт|проект|розділ|пункт)\b"
+     r"|(?<![а-яіїєґ'’])явля(?:ється|ються|вся|лася)\b"
+     r"|\bу рамках (?:проєкту|програми|ініціативи|співпраці|роботи|діяльності|кампанії)\b"
+     r"|\b[ув] кінці кінців\b|\bзгідно (?!з\b|із\b|зі\b)[а-яіїєґ']+"
+     r"|\bслідуюч\w+\b|\bдіюч\w+ (?:закон|кодекс|норма)\b"
+     r"|\bведуч\w+ фахів\w+\b|\bлюбий (?:варіант|спосіб)\b"
+     r"|\bпо питанню\b|\b[ув] якості\b|,\s*так як\b"
+     r"|\b[ув] залежності від\b|\bприйма\w+ (?:до уваги|міри)\b",
      "word meaning", "Calque or bureaucratic passive",
      "брати участь; протягом; відбуватися; name who decided"),
     # Negative triad staging.

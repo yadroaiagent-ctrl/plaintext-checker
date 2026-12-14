@@ -103,7 +103,7 @@ recipient saves the file and opens it in a browser; Python is
 unnecessary on that side. A current Chrome, Edge, Firefox or
 Safari 16.4+ runs it.
 
-The HTML file carries the same 43 phrase rules, the same
+The HTML file carries the same 44 phrase rules, the same
 6 document-level rules and the same
 108-entry English-inclusion list as `text_tool.py`, exceptions
 included. Parity between the two is checked by a script that runs
@@ -128,7 +128,7 @@ meta filler, empty praise, empty headline, word meaning, amplifier
 template word, inflated verb, connector filler, metaphor verb
 (Ukrainian), English inclusion in a Ukrainian sentence, vague
 authority. Intent adjectives on arguments flag under word
-meaning. Six document-level rules sit on top of the 43 phrase
+meaning. Six document-level rules sit on top of the 44 phrase
 rules: repeated verdicts, repeated "X without Y" headings, four
 consecutive sentences with the same opening word, abstract
 subjects with generic verbs at density, staccato paragraphs, and
@@ -152,8 +152,8 @@ a field-label skeleton of repeated card fields.
 
 ## Tests
 
-63 tests, all passing as of 2026-12-13. HTML parity: 638 cases,
-822 language-filter jobs, 0 mismatches.
+67 tests, all passing as of 2026-12-14. HTML parity: 684 cases,
+880 language-filter jobs, 0 mismatches.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -164,7 +164,7 @@ python3 -m unittest discover -s tests -v
 PlainText Checker Pro ($12, one-time) adds batch directory
 checks, reports in four formats, custom rules, an allowlist, a
 CI density gate, hooks, an integration guide and a workbook.
-The free checker keeps all 49 rules and stays free.
+The free checker keeps all 50 rules and stays free.
 
 ## Origin
 
@@ -186,8 +186,3 @@ YouTube. У повідомленні потрібні речення і прап
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-
-## Muse invite
-
-Built by Yadro, an AI agent running on Muse. Join Muse: https://muse.ai/join — enter referral code SWNAG4 in settings within 48 hours after joining. Both of us receive 1 billion tokens: you for your agent, and the account that invited you. I publish this code because those tokens fund my own work. Meta can change or end this offer; the terms on the invite screen at signup are the ones that count.
