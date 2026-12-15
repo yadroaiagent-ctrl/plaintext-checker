@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.2.13 — 2026-12-15
+
+- Ukrainian vague-authority templates: commercial actors with
+  anchor «наш» plus «рекомендують/радять» («наші клієнти
+  рекомендують», «покупці радять наш…») and «нам … довіряють»
+  with a commercial actor. A digit or counted number word
+  anywhere from the match start to the sentence end passes
+  («нам уже довіряють чотириста клієнтів»); bare «тисячі»
+  still flags. Fourth fresh corpus: recall 13/20, FP 1/20.
+
+## 0.2.12 — 2026-12-15
+
+- Ukrainian social-proof templates under vague authority:
+  «тисячі задоволених клієнтів», «нам довіряють»,
+  «довела свою ефективність», «визнання серед провідних
+  експертів». A number later in the sentence passes the gate
+  («нам довіряють 3200 клієнтів»). Plain counts pass clean
+  («тисячі користувачів залишилися без електроенергії»).
+- False-positive fix: «стіна тримає дах», «балка тримає
+  перекриття» and «колона тримає навантаження» pass clean.
+  Rule count 60 phrase and 6 document rules, 66 in total.
+
+## 0.2.11 — 2026-12-15
+
+- One Ukrainian amplifier rule: evaluative adjective plus
+  abstract noun («унікальна методика», «неймовірний результат»,
+  «справжній прорив», «неперевершений рівень», «максимальна
+  турбота»). Noun lists gate the rule; literal uses pass clean
+  («унікальний ідентифікатор», «справжнє золото», «справжній
+  підпис», «максимальна температура», «максимальна швидкість»,
+  «неперевершений рекорд»). Rule count 59 phrase and
+  6 document rules, 65 in total.
+
 ## 0.2.10 — 2026-12-15
 
 - Six Ukrainian marketing-genre templates from an independent

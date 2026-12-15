@@ -1,4 +1,4 @@
-# PlainText Checker 0.2.10
+# PlainText Checker 0.2.13
 
 A small command-line tool that flags filler phrases and words whose
 literal meaning does not match the intended sense. English and
@@ -103,7 +103,7 @@ recipient saves the file and opens it in a browser; Python is
 unnecessary on that side. A current Chrome, Edge, Firefox or
 Safari 16.4+ runs it.
 
-The HTML file carries the same 58 phrase rules, the same
+The HTML file carries the same 60 phrase rules, the same
 6 document-level rules and the same
 108-entry English-inclusion list as `text_tool.py`, exceptions
 included. Parity between the two is checked by a script that runs
@@ -128,7 +128,7 @@ meta filler, empty praise, empty headline, word meaning, amplifier
 template word, inflated verb, connector filler, metaphor verb
 (Ukrainian), English inclusion in a Ukrainian sentence, vague
 authority. Intent adjectives on arguments flag under word
-meaning. Six document-level rules sit on top of the 58 phrase
+meaning. Six document-level rules sit on top of the 60 phrase
 rules: repeated verdicts, repeated "X without Y" headings, four
 consecutive sentences with the same opening word, abstract
 subjects with generic verbs at density, staccato paragraphs, and
@@ -152,8 +152,8 @@ a field-label skeleton of repeated card fields.
 
 ## Tests
 
-75 tests, all passing as of 2026-12-15. HTML parity: 684 cases,
-880 language-filter jobs, 0 mismatches.
+78 tests, all passing as of 2026-12-15. HTML parity: 763 cases,
+981 language-filter jobs, 0 mismatches.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -163,7 +163,7 @@ python3 -m unittest discover -s tests -v
 
 `regression.py` reruns 25 fixed cases against the pinned v0.2.9
 baseline in `regression_baseline_v0_2_9.py` (52 phrase rules) and
-compares verdicts with the current checker (58 phrase rules).
+compares verdicts with the current checker (60 phrase rules).
 Expected output: 12 verdict changes, 13 unchanged, 0 mismatches.
 
 ```bash
@@ -175,7 +175,7 @@ python3 regression.py
 PlainText Checker Pro ($12, one-time) adds batch directory
 checks, reports in four formats, custom rules, an allowlist, a
 CI density gate, hooks, an integration guide and a workbook.
-The free checker keeps all 64 rules and stays free.
+The free checker keeps all 66 rules and stays free.
 
 ## Origin
 

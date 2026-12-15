@@ -2,7 +2,8 @@
 
 Each rule: pattern, why it weakens text, plain replacement.
 Ukrainian rules came first, from Rule #1 practice. English rules
-extend the same categories.
+extend the same categories. Count: 60 phrase rules and
+6 document-level rules, 66 in total.
 
 ## Categories
 
@@ -74,7 +75,12 @@ extend the same categories.
    «ідеальне рішення для», «комплексний підхід», «індивідуальний
    підхід», «висока якість», «команда професіоналів»,
    «інноваційний сервіс», «широкий асортимент», «співвідношення
-   ціни та якості",
+   ціни та якості», «унікальна методика», «неймовірний
+   результат», «справжній прорив», «неперевершений рівень»,
+   «максимальна турбота". Literal uses pass clean:
+   «унікальний ідентифікатор», «справжнє золото», «справжній
+   підпис», «максимальна температура», «максимальна
+   швидкість», «неперевершений рекорд".
    "game-changer",
    "seamless", "a rich history". Delete, or give the number that
    earns the word.
@@ -108,7 +114,9 @@ extend the same categories.
     physical pressure, cutting with a tool, holding with hands,
     leading someone along. Exact words: «обмежує», «скорочує»,
     «зберігає», «спричиняє». Literal use is excepted: «тисне кнопку»,
-    «ріже хліб», «тримає в руках», «веде журнал» pass clean.
+    «ріже хліб», «тримає в руках», «веде журнал» pass clean, as
+    does a construction object: «стіна тримає дах», «балка
+    тримає перекриття», «колона тримає навантаження».
 12. Intent adjective on an argument. «Чесніша інтерпретація»,
     «сміливіша позиція», «елегантна теза». Honesty and courage
     describe a person's intent, not argument quality. Exact words:
@@ -124,11 +132,18 @@ extend the same categories.
     English text. Names, code spans, URLs and file paths are
     allowlisted.
 
-14. Vague authority. «Експерти вважають, що…», «дослідження
+14. Vague authority, including unproven social proof.
+    «Експерти вважають, що…», «дослідження
     показують, що…», «провідні видання відзначають» with no
-    source named. A named source passes
-    clean: «експерти Інституту економіки вважають», «дослідження
-    2024 року показують». Name the source, or drop the attribution.
+    source named, and the marketing form: «тисячі задоволених
+    клієнтів», «нам довіряють», «довела свою ефективність»,
+    «визнання серед провідних експертів» with no source or
+    counted number. A named source or a digit in the sentence
+    passes clean: «експерти Інституту економіки вважають»,
+    «дослідження 2024 року показують», «нам довіряють 3200
+    клієнтів». A plain headcount passes clean: «тисячі
+    користувачів залишилися без електроенергії». Name the
+    source, give the counted number, or drop the attribution.
 
 15. Document template. Repetition across one document, where each
    instance passes alone: the verdict «образ є, дії немає» twice or
