@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.2.10 — 2026-12-15
+
+- Six Ukrainian marketing-genre templates from an independent
+  50-sentence corpus (30 landing-page sentences, 20 Wikipedia):
+  recall 0/12 before, 8/12 after, false flags 1/38 before and
+  after. The corpus became training data for these templates,
+  so 8/12 overstates accuracy on new text. Structural rules
+  (form alone decides), 3: «давайте» +
+  почнемо/розберемося/подивимось/розглянемо;
+  «продаюч-/преміум-/преміальн-»; first-person verb + «, а не»
+  + word. Contextual rules (noun gate decides), 3:
+  «глибок-/глибинн-» + дослідження/занурення/аналіз/розуміння;
+  «персональн-/індивідуальн-» + стратегія/підхід/рішення/план;
+  «під ваш/ваші» + бізнес/задачі/завдання/потреби. Per class on
+  the corpus: structural 4 true positives, 0 new false flags;
+  contextual 4 true positives, 0 new false flags. Ungated
+  «, а не» flagged 4 factual contrasts in journalism, so the
+  shipped form requires the first-person verb; «індивідуальний
+  план лікування» passes. Regression rerun: 9 verdict changes
+  on 212 labelled sentences, all labelled filler, 0
+  unexpected; 11 human texts identical; new rules hit 0 times
+  on 92140 Cyrillic words of man pages. Rule count 58 phrase
+  and 6 document rules, 64 in total.
+
+## 0.2.9 — 2026-12-15
+
+- Word boundaries on all 10 alternatives of the English meta
+  filler rule. External bug report: "Where are a few..." and
+  "...within conclusions..." flagged 3/3 because "here are a few"
+  and "in conclusion" matched inside longer words; after the fix
+  0/3, and the true positives "In conclusion, ..." and "Here are
+  a few ..." still flag 2/2. Regression test added. Rule count
+  unchanged: 52 phrase and 6 document rules, 58 in total.
+
 ## 0.2.8 — 2026-12-15
 
 - Three Ukrainian rules from an independent 20-sentence corpus

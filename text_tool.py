@@ -17,7 +17,7 @@ import json
 import re
 import sys
 
-__version__ = "0.2.8"
+__version__ = "0.2.10"
 
 # (lang, pattern, category, why, suggestion)
 RULES = [
@@ -317,6 +317,50 @@ RULES = [
     ("uk", '\\b(?:технологі\\w+|рішення|продукт|сервіс|платформа|застосунок|інструмент) майбутнього\\b[^.!?]{0,30}\\b(?:вже|доступн\\w+|сьогодні|тут|тепер)\\b|\\b(?:якість|комфорт|зручність|смак|турбота|увага|сервіс),? (?:яку|який|яке|що) (?:відчуваєш|відчуваєте|помічаєш|помічаєте|відчутно|видно|чути)\\b|\\bвідкрийте для себе (?:нові |нових |нову )?(?:можливості|можливостей|світ|горизонти|перспективи|переваги|рівень|досвід|комфорт)\\b|\\bвідкрийте для себе\\b[^.!?]{0,30}\\bможливост\\w+\\b', 'empty headline',
      'Headline template, no content', 'Name the concrete possibility, action or result'),
 
+    # Marketing-genre templates, independent corpus 2026-12-15
+    # 10:23 (wake-2026-12-15-1023-p3-corpus.md): recall 0/12,
+    # FP 1/38 on 30 landing-page sentences plus 20 Wikipedia
+    # sentences. Six narrow templates from the 12 misses; the
+    # corpus became training data for them. Gates: literal
+    # geology «глибинним розломом» passes (noun list), factual
+    # destination contrast «їде до аеропорту, а не до вокзалу»
+    # passes (preposition after «а не» excepted), enumeration
+    # «а не тільки» passes.
+    ("uk", r"\bдавайте (?:почнемо|розберемося|подивимось|подивимося|розглянемо)\b",
+     "meta filler", "Meta-invitation instead of content",
+     "Delete the invitation, start with the fact"),
+    ("uk", r"\b(?:глибок|глибинн)\w* "
+     r"(?:досліджен\w+|занурен\w+|аналіз\w*|розумінн\w+)\b",
+     "amplifier", "Depth claimed without a fact",
+     "Name what was examined, or give the number"),
+    ("uk", r"\b(?:продаюч\w+|преміум(?:-[а-яіїєґ'’-]+)?|преміальн\w+)\b",
+     "marketing amplifier", "Selling adjective without evidence",
+     "Name the property, or give the measured result"),
+    # «Індивідуальний план лікування» is a factual medical term;
+    # plan with a named domain passes (test counterexample).
+    ("uk", r"\b(?:персональн|індивідуальн)\w* "
+     r"(?:стратегі\w+|підхід|підходу|підході|підходом|рішенн\w+"
+     r"|план\w*(?!\s+(?:лікування|навчання|реабілітації|тренувань|"
+     r"харчування|обстеження)\b))\b",
+     "marketing amplifier", "Personalization claimed without a fact",
+     "Name what differs for this reader"),
+    # Ungated «, а не» flagged 5 new spots in the journalism
+    # corpus, 4 of them factual («обрав Карла ХІІ, а не Петра І»,
+    # «відтоді, а не місяцем раніше»). Narrowed to the marketing
+    # shape: first-person plural verb before the comma («рахую
+    # гроші, а не охоплення», «будуємо стосунки, а не просто
+    # продаємо»). Preposition or «тільки/лише» after «а не» and
+    # factual destination contrast pass.
+    ("uk", r"\b\w+(?:ємо|емо|имо|їмо|ую|аю|яю)\b[^.!?;]{0,30}, а не "
+     r"(?!(?:тільки|лише|є|до|в|у|на|за|про|для|з|із|зі|від|"
+     r"під|над|перед|після|через|без|при|по|між)\b)[а-яіїєґ']",
+     "contrast filler", "Reverse contrast «X, а не Y» without a fact",
+     "Say directly what the thing is; keep only factual contrast"),
+    ("uk", r"\bпід (?:ваш|ваші|вашу|вашого|вашої|вашим|ваших) "
+     r"(?:бізнес\w*|задач\w+|завдан\w+|потреб\w+)\b",
+     "marketing amplifier", "Tailoring claimed without a fact",
+     "Name what is adapted, and how"),
+
     # English rules
     ("en", r"not just .{1,40}, but ", "contrast filler",
      "Contrast without a fact", "Say directly what the thing is"),
@@ -328,10 +372,10 @@ RULES = [
     ("en", r"\b(?:opens? doors? to|key to success|bridge to the future|new horizons|changes everything)\b",
      "empty headline", "Headline cliche, no content",
      "Name the concrete possibility, action or result"),
-    ("en", r"it['’]s worth noting|it is worth noting|it['’]s important to note"
+    ("en", r"\b(?:it['’]s worth noting|it is worth noting|it['’]s important to note"
      r"|it is important to note|it['’]s worth mentioning|in conclusion|here are a few"
      r"|when it comes to|at the end of the day"
-     r"|as of my last (?:update|knowledge)",
+     r"|as of my last (?:update|knowledge))\b",
      "meta filler", "Announces content instead of giving it", "Delete, the fact remains"),
     ("en", r"great question|happy to help|glad you asked", "empty praise",
      "Praise without content", "Delete"),
