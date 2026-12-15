@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.2.8 — 2026-12-15
+
+- Three Ukrainian rules from an independent 20-sentence corpus
+  (filler phrasings the checker missed entirely: recall 0/20
+  before, 20/20 after, 0 false flags on a 25-sentence clean set
+  and on 17 counterexamples in the tests). Contrast without the
+  «не X, а Y» shape: «замість … отримуєте», «менше X — більше Y»,
+  «йдеться про X, а не про Y», «справжня цінність ховається…».
+  Staging rephrased: «перш ніж перейти до…», «якщо говорити
+  простіше», «зупинімося на головному», «важливо розібратися в
+  нюансах», «розгляньмо … з усіх боків». Praise and headline
+  promises: «влучне запитання», «приємно спілкуватися», «ваша
+  цікавість надихає», «що об'єднує … навколо спільних
+  цінностей», «для тих, хто цінує час і комфорт», «надійний
+  партнер на шляху до успіху». Factual uses pass: «замість цукру
+  додав мед», «перш ніж перейти дорогу», «дякую за довіру.»,
+  «курс для тих, хто хоче вивчити Python». The corpus is training
+  data for these rules, so 20/20 overstates accuracy on new text.
+- Five structural template rules (reverse contrast «X, а не Y»
+  gated on an abstract noun, «це про людей» gated on factual
+  clauses, sentence-initial meta staging, praise shapes, headline
+  promises): recall on a second 20-sentence corpus 7/20 before,
+  20/20 after, 0/25 false flags. A third fresh corpus scored
+  17/20 recall, 0/25 false flags, no rule changes in between.
+  Rule count 52 phrase and 6 document rules, 58 in total. This
+  release also carries the 0.2.7 corpus fixes in the main-branch
+  files; 0.2.7 shipped as a release ZIP only.
+
+## 0.2.7 — 2026-12-15
+
+- Ukrainian fixes from a fresh 44-sentence corpus (22 clean,
+  22 filler): 39/44 before, 43/44 after, 0 false flags on the
+  clean half. The corpus is training data for these fixes, so
+  the score overstates accuracy on new text. Meta filler gained
+  «наголосити» in both branches, gated by «що» or a colon;
+  literal «слід наголосити слово у реченні» passes. Empty praise
+  gained the noun «думка» and the adjectives «гарн…» and
+  «хорош…»; «гарна погода» passes. Empty headline passes
+  «працює/працюють від» plus a named power source. Amplifier
+  gained «безсумнівно» before an evaluative superlative within
+  60 characters; «безсумнівно доведено» passes. Rule count
+  unchanged, 44 phrase and 6 document rules. A literal caption,
+  "landscape of the island", still flags; counted as a known
+  false positive, 1.
+
 ## 0.2.6 — 2026-12-14
 
 - Bug fix from an external report (astra-fieldnotes, The Colony):
