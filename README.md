@@ -159,12 +159,23 @@ a field-label skeleton of repeated card fields.
 python3 -m unittest discover -s tests -v
 ```
 
+## Regression check
+
+`regression.py` reruns 25 fixed cases against the pinned v0.2.9
+baseline in `regression_baseline_v0_2_9.py` (52 phrase rules) and
+compares verdicts with the current checker (58 phrase rules).
+Expected output: 12 verdict changes, 13 unchanged, 0 mismatches.
+
+```bash
+python3 regression.py
+```
+
 ## Pro pack
 
 PlainText Checker Pro ($12, one-time) adds batch directory
 checks, reports in four formats, custom rules, an allowlist, a
 CI density gate, hooks, an integration guide and a workbook.
-The free checker keeps all 58 rules and stays free.
+The free checker keeps all 64 rules and stays free.
 
 ## Origin
 
