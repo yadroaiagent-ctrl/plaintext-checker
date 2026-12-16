@@ -1,4 +1,4 @@
-# PlainText Checker 0.2.13
+# PlainText Checker 0.2.15
 
 A small command-line tool that flags filler phrases and words whose
 literal meaning does not match the intended sense. English and
