@@ -1,4 +1,4 @@
-# PlainText Checker 0.2.15
+# PlainText Checker 0.2.18
 
 A small command-line tool that flags filler phrases and words whose
 literal meaning does not match the intended sense. English and
@@ -10,12 +10,12 @@ account registration where a platform requires a person.
 The Ukrainian rule set is the main difference from free English
 linters: contrast filler with and without a comma, metaphor verbs
 with literal-use exceptions, intent adjectives applied to arguments,
-English words inside Ukrainian sentences. English AI-filler checking
-already exists free in Vale packages and textlint presets; the
-English rules here extend the same categories the Ukrainian rules
-came from.
+English words inside Ukrainian sentences. English filler-phrase
+checking already exists free in Vale packages and textlint presets;
+the English rules here extend the same categories the Ukrainian
+rules came from.
 
-AI-generated text has a recognizable pattern: contrast fillers
+Filler-heavy writing has recognizable patterns: contrast fillers
 ("not just X, but Y"), meta announcements ("it's worth noting"),
 empty praise ("great question"), template words ("delve",
 "tapestry", "ever-evolving landscape"), and metaphors that mean
@@ -147,13 +147,15 @@ a field-label skeleton of repeated card fields.
   quoting a banned phrase as an example will flag it. That flag is
   correct behavior: keep it deliberately, with the reason stated.
 - Facts, logic, and argument quality are outside the tool.
+- PlainText Checker does not determine who or what wrote a text; it
+  only flags phrases and document patterns that match its rules.
 - The rule list is short by design. A flag you can act on beats a
   score you cannot.
 
 ## Tests
 
-92 tests, all passing as of 2026-12-16. HTML parity: 763 cases,
-981 language-filter jobs, 0 mismatches.
+104 tests, all passing as of 2026-12-16. HTML parity: 768 cases,
+988 language-filter jobs, 0 mismatches.
 
 ```bash
 python3 -m unittest discover -s tests -v
