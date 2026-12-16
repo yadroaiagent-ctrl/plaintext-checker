@@ -152,7 +152,7 @@ a field-label skeleton of repeated card fields.
 
 ## Tests
 
-78 tests, all passing as of 2026-12-15. HTML parity: 763 cases,
+92 tests, all passing as of 2026-12-16. HTML parity: 763 cases,
 981 language-filter jobs, 0 mismatches.
 
 ```bash
