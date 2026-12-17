@@ -2,8 +2,8 @@
 
 Each rule: pattern, why it weakens text, plain replacement.
 Ukrainian rules came first, from Rule #1 practice. English rules
-extend the same categories. Count: 60 phrase rules and
-6 document-level rules, 66 in total.
+extend the same categories. Count: 61 phrase rules and
+6 document-level rules, 67 in total.
 
 ## Categories
 
@@ -16,7 +16,12 @@ extend the same categories. Count: 60 phrase rules and
    справжня сила», «у своїй основі це про людей». The contrast usually carries
    no fact. Say directly what the thing is. Keep contrast only when
    both sides are factual. Enumeration («не тільки … а й») and
-   plain negation («я не знаю а ти знаєш») pass clean.
+   plain negation («я не знаю а ти знаєш») pass clean. Known
+   false-flag class (measured 2026-12-15, fix pending a verb-
+   contrast corpus): factual past-tense narration in contrast
+   form flags too — «Він не прийшов на зустріч, а надіслав
+   звіт електронною поштою», «Вона не подзвонила, а написала
+   листа».
 2. Meta filler. "It's worth noting" / «варто зазначити»,
    «важливо розуміти, що», «слід відзначити, що», and the narrow
    form before an abstract noun: «важливо розуміти різницю»,
@@ -26,7 +31,9 @@ extend the same categories. Count: 60 phrase rules and
    hedge «потенційно може», «варто розглянути», «доречно згадати»,
    «на завершення очевидно», «почнімо з головного», «знаєте, у чому
    секрет?», «вдумайтеся в це», «ідеться не про те, щоб…», «як відомо»,
-   «у зв'язку з цим», «підводячи підсумки», sentence-initial
+   «у зв'язку з цим», «підводячи підсумки», the conclusion
+   announcement «таким чином, можна зробити висновок» /
+   «отже, можна дійти висновку», sentence-initial
    «дійсно,», «хтось скаже, що… але», «почнемо з того, що», and the
    chatbot leftover "as of my last update". Scenic openings at
    sentence start sit here too: «правда в тому, що…», «ось що
@@ -87,7 +94,7 @@ extend the same categories. Count: 60 phrase rules and
 7. Template opening. "In today's fast-paced world", "in an
    ever-changing world" / «у світі, де»,
    «у сучасному світі», «у сучасному стрімкому світі», «у наш
-   час», «сьогодні як ніколи». «У сучасному
+   час», «сьогодні як ніколи», «у сучасних реаліях». «У сучасному
    музеї» passes clean.
    Start with the fact.
 8. Template word. "Delve", "delving", "tapestry", "landscape of",

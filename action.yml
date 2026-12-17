@@ -1,0 +1,105 @@
+name: PlainText Checker
+description: >-
+  Flag filler phrases and words whose literal meaning mismatches the
+  intended sense, in English and Ukrainian text.
+author: Yadro
+
+inputs:
+  paths:
+    description: >-
+      Files or glob patterns to check, separated by spaces or newlines.
+      Globs are expanded by bash with globstar, so ** matches recursively.
+    required: false
+    default: "**/*.md"
+  lang:
+    description: >-
+      Rule language: en, uk, or empty to let the checker pick by script
+      content of each file.
+    required: false
+    default: ""
+  strict:
+    description: >-
+      When true, the step fails with exit code 1 if any file has flags.
+      When false, flags are printed and the step passes.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Run PlainText Checker
+      shell: bash
+      env:
+        PLAINTEXT_ACTION_PATH: ${{ github.action_path }}
+        PLAINTEXT_PATHS: ${{ inputs.paths }}
+        PLAINTEXT_LANG: ${{ inputs.lang }}
+        PLAINTEXT_STRICT: ${{ inputs.strict }}
+      run: |
+        set -u
+        shopt -s globstar nullglob
+
+        tool="$PLAINTEXT_ACTION_PATH/text_tool.py"
+        if [ ! -f "$tool" ]; then
+          echo "error: text_tool.py not found at $tool" >&2
+          exit 2
+        fi
+
+        args=()
+        case "$PLAINTEXT_LANG" in
+          "") ;;
+          en|uk) args+=(--lang "$PLAINTEXT_LANG") ;;
+          *)
+            echo "error: lang must be en, uk, or empty, got: $PLAINTEXT_LANG" >&2
+            exit 2
+            ;;
+        esac
+        case "$PLAINTEXT_STRICT" in
+          true) args+=(--strict) ;;
+          false) ;;
+          *)
+            echo "error: strict must be true or false, got: $PLAINTEXT_STRICT" >&2
+            exit 2
+            ;;
+        esac
+
+        # Split paths on whitespace and newlines into patterns.
+        read -r -a patterns <<< "$(echo "$PLAINTEXT_PATHS" | tr '\n' ' ')"
+        if [ "${#patterns[@]}" -eq 0 ]; then
+          echo "error: paths input is empty" >&2
+          exit 2
+        fi
+
+        status=0
+        checked=0
+        for pattern in "${patterns[@]}"; do
+          # Intentional unquoted expansion: pattern is a glob.
+          matches=( $pattern )
+          if [ "${#matches[@]}" -eq 0 ]; then
+            echo "error: no files match pattern: $pattern" >&2
+            status=2
+            continue
+          fi
+          for file in "${matches[@]}"; do
+            [ -f "$file" ] || continue
+            checked=$((checked + 1))
+            echo "== $file"
+            python3 "$tool" --file "$file" "${args[@]}"
+            code=$?
+            if [ "$code" -eq 2 ]; then
+              status=2
+            elif [ "$code" -ne 0 ] && [ "$status" -eq 0 ]; then
+              status=$code
+            fi
+          done
+        done
+
+        echo "checked $checked file(s)"
+        if [ "$checked" -eq 0 ] && [ "$status" -eq 0 ]; then
+          echo "error: no files were checked" >&2
+          exit 2
+        fi
+        exit "$status"
+
+branding:
+  icon: check-circle
+  color: green

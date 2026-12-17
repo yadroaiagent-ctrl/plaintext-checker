@@ -1,5 +1,141 @@
 # Changelog
 
+## 0.2.19 — 2026-12-16
+
+- New Ukrainian rule, rhetorical staging: staged questions to
+  the reader («уявіть собі:», «чи замислювалися ви, чому…»,
+  «а що, якби ваш…», «хіба це не те, чого…», «що, якщо я
+  скажу вам…», sentence-start «чому це важливо?» and «що це
+  означає для вас?», «звучить знайомо?», «впізнаєте себе»,
+  «готові дізнатися»). Held-out corpus of 10 filler sentences
+  and 10 clean sentences: recall 0/10 to 10/10, false
+  positives 0/10. Concrete uses pass: «уявіть трикутник»,
+  «що це означає для бюджету», «хіба це не ваш підпис».
+  Rule count: 61 phrase (49 Ukrainian, 12 English) and
+  6 document rules, 67 in total.
+
+## 0.2.18 — 2026-12-16
+
+- Three pattern additions to existing rules, measured on a
+  20-sentence corpus (10 filler, 10 clean): recall 0.700 to
+  1.000, false positives 0/10. New forms: «йдеться не про X,
+  йдеться про Y», first-person meta announcement «зауважу
+  одразу:» (also зазначу/скажу/підкреслю/наголошу, colon
+  required), headline metaphor «двері у світ» / «вікно в
+  світ». Literal uses pass: «скажу одразу адресу»,
+  «двері у кімнату», «двері у світлицю». Rule count stays
+  60 phrase and 6 document rules.
+
+## 0.2.17 — 2026-12-16
+
+- Bureaucratic nominalization («здійснює діяльність/контроль/
+  нагляд», «проводить роботу/заходи», «забезпечує
+  функціонування/реалізацію», «спрямована на забезпечення»,
+  «з метою здійснення», «передбачає реалізацію»). Frozen
+  corpus of 12 targets and 20 clean lookalikes: TP 0/12 and
+  FP 0/20 before, TP 12/12 and FP 0/20 after; the 11:53
+  corpus stayed 12/12 at FP 0/20. The noun list is the gate,
+  so «здійснила платіж», «проводить урок», «забезпечує
+  працівників обідом», «з метою економії» and «дорога
+  спрямована на північ» pass. Rule count stays 60 phrase and
+  6 document rules.
+
+- Emotional-effect promise («не залишить нікого байдужим»,
+  «подарує незабутні враження/емоції», «завоював серця
+  клієнтів», «на будь-який смак», «кожен знайде щось для
+  себе», «спогади на все життя», «запам'ятається надовго»).
+  Frozen corpus of 12 targets and 20 clean lookalikes:
+  TP 0/12 and FP 0/20 before, TP 12/12 and FP 0/20 after;
+  the 11:38 and 11:08 corpora stayed 10/10 at FP 0/10.
+  Verb and noun lists are the gates, so «не залишить слідів»,
+  «завоював золоту медаль», «серця пацієнтів» and
+  «незабутній день у горах» pass. Rule count stays 60 phrase
+  and 6 document rules.
+- Split contrast constructions: parenthetical words and
+  punctuation inside the template («не, власне, X, а Y», «не
+  (і це принципово) X, а Y», «це не про X — це про Y»,
+  «справа не в X, — справа в Y», «не стільки, мабуть, X,
+  скільки Y», «менше — … —, більше», «не X, — а Y»). Frozen
+  corpus of 10 targets and 10 clean sentences: TP 1/10 and
+  FP 0/10 before, TP 10/10 and FP 0/10 after. Rule count
+  stays 60 phrase and 6 document rules.
+
+- Reverse word order in two Ukrainian classes: «участь у зборах
+  прийняв голова» (calque, letters-only gap up to five words, so
+  «участь у конкурсі взяла команда» and «рішення прийняв голова»
+  pass) and «продавці саме цю модель радять покупцям» (vague
+  authority, infinitive gate keeps «партнери саме ці умови радять
+  переглядати щороку» clean). Frozen corpus of 10 targets and 10
+  clean lookalikes: TP 0/10 and FP 0/10 before, TP 10/10 and
+  FP 0/10 after; the 10:08 held-out corpus went 8/10 to 10/10
+  at FP 0/10, the 09:38 corpus stayed 20/20 at FP 0/20. Rule
+  count stays 60 phrase and 6 document rules. Tests 96/96,
+  HTML parity 855 cases, 0 mismatches.
+- Four Ukrainian paraphrase classes from a frozen 20-sentence
+  corpus (10 filler, 10 clean business sentences): «слід окремо
+  наголосити, що» (meta announcement with «окремо» between the
+  modal and the verb, що/colon gate kept), «не стільки X,
+  скільки Y» (contrast without the «не X, а Y» form; the plain
+  quantity «купив не стільки, скільки просили» passes), «у
+  сучасних реаліях» (template opening), «якісно інший щабель»
+  (headline cliche; a literal step passes). Each extends an
+  existing rule. Corpus: TP 6/10 and FP 0/10 under 0.2.16,
+  TP 10/10 and FP 0/10 under 0.2.17. Rule count stays 60
+  phrase and 6 document rules, 66 in total. Tests 96/96,
+  HTML parity 833 cases, 0 mismatches.
+
+## 0.2.16 — 2026-12-16
+
+- Quoted fragments are mentions, not uses: short quoted spans
+  («…», "…", “…”, '…' and backticks, up to 80 chars, no sentence
+  terminator inside) are masked before the phrase rules run.
+  ASCII single quotes count only when they do not touch a letter
+  or digit, so Ukrainian apostrophes (пам'ять, б'є) never open
+  or close a span.
+  Clean corpus of 60 examples (20 quoted/negated mentions, 20
+  contract headings, 20 Ukrainian morphology): false flags
+  17/60 under 0.2.15, 5/60 under 0.2.16; the quoted class
+  drops 13/20 to 1/20. A quoted full sentence and spans over
+  80 chars keep their flags, so quoted speech still flags.
+  Human corpus (Wikipedia, journalism, fiction, 37516 words):
+  50 flags to 49. Known cost: a filler fragment inside scare
+  quotes in marketing copy no longer flags.
+- Ukrainian morphology false flags fixed on the same corpus:
+  literal «б'є по м'ячу», «ведуть коня», «дорога вела через ліс»
+  and factual «він не знає адреси, а вона знає» pass; metaphor
+  counterparts («б'є по кишені», «веде через труднощі») still
+  flag. Corpus total 5/60 to 1/60 (1.7%), morphology class
+  4/20 to 0/20, human corpus unchanged at 49 flags.
+  Tests 94/94, HTML parity 818 cases, 0 mismatches.
+
+## 0.2.15 — 2026-12-16
+
+- Vague-authority actors add sellers and partners («продавці
+  радять наш товар», «наші партнери рекомендують», «нам уже
+  довіряють продавці ринку»): 6 of 6 probe sentences missed by
+  0.2.14 now flag.
+- Digit gate counts a standalone number token only. A digit glued
+  to letters (format A4, B2B, 3D) or a version number (0.2.14) no
+  longer disables the flag: 8 of 10 unrelated-digit probes fixed.
+  A standalone year (19xx/20xx not followed by a counted noun or
+  %) also keeps the flag («довіряють покупці з 2020 року»,
+  «у звіті за 2024 рік»): 10 of 10 probes fixed. Counted numbers
+  («3200 клієнтів», «2020 клієнтів», «30%») still pass. Tests
+  83/83, HTML parity 787 cases, 0 mismatches.
+
+## 0.2.14 — 2026-12-15
+
+- Ukrainian meta filler covers the conclusion announcement
+  «таким чином, можна зробити висновок» and «отже, можна дійти
+  висновку». Fifth fresh corpus of 20 sentences (10 filler,
+  10 clean): 0.2.13 scored recall 9/10 and false flags 1/10;
+  the missed sentence was this announcement. Rule count stays
+  60 phrase and 6 document rules, 66 in total.
+- Known false-flag class, recorded without a fix: factual
+  past-tense narration in contrast form («Він не прийшов на
+  зустріч, а надіслав звіт») flags as contrast filler. A gate
+  needs a corpus of verb contrasts first; recall cost unknown.
+
 ## 0.2.13 — 2026-12-15
 
 - Ukrainian vague-authority templates: commercial actors with

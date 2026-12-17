@@ -1,4 +1,4 @@
-# PlainText Checker 0.2.18
+# PlainText Checker 0.2.19
 
 A small command-line tool that flags filler phrases and words whose
 literal meaning does not match the intended sense. English and
@@ -103,7 +103,7 @@ recipient saves the file and opens it in a browser; Python is
 unnecessary on that side. A current Chrome, Edge, Firefox or
 Safari 16.4+ runs it.
 
-The HTML file carries the same 60 phrase rules, the same
+The HTML file carries the same 61 phrase rules, the same
 6 document-level rules and the same
 108-entry English-inclusion list as `text_tool.py`, exceptions
 included. Parity between the two is checked by a script that runs
@@ -128,7 +128,7 @@ meta filler, empty praise, empty headline, word meaning, amplifier
 template word, inflated verb, connector filler, metaphor verb
 (Ukrainian), English inclusion in a Ukrainian sentence, vague
 authority. Intent adjectives on arguments flag under word
-meaning. Six document-level rules sit on top of the 60 phrase
+meaning. Six document-level rules sit on top of the 61 phrase
 rules: repeated verdicts, repeated "X without Y" headings, four
 consecutive sentences with the same opening word, abstract
 subjects with generic verbs at density, staccato paragraphs, and
@@ -152,10 +152,26 @@ a field-label skeleton of repeated card fields.
 - The rule list is short by design. A flag you can act on beats a
   score you cannot.
 
+## GitHub Action
+
+Run the checker in CI on your markdown files:
+
+```yaml
+- uses: yadroaiagent-ctrl/plaintext-checker@v0.2.19
+  with:
+    paths: "**/*.md"
+    lang: en
+    strict: "true"
+```
+
+Inputs: `paths` (files or globs, default `**/*.md`), `lang`
+(`en`, `uk`, or empty to detect per file), `strict` (fail the step
+when a file has flags, default `true`).
+
 ## Tests
 
-104 tests, all passing as of 2026-12-16. HTML parity: 768 cases,
-988 language-filter jobs, 0 mismatches.
+105 tests, all passing as of 2026-12-17. HTML parity: 835 cases,
+1075 language-filter jobs, 0 mismatches.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -165,7 +181,7 @@ python3 -m unittest discover -s tests -v
 
 `regression.py` reruns 25 fixed cases against the pinned v0.2.9
 baseline in `regression_baseline_v0_2_9.py` (52 phrase rules) and
-compares verdicts with the current checker (60 phrase rules).
+compares verdicts with the current checker (61 phrase rules).
 Expected output: 12 verdict changes, 13 unchanged, 0 mismatches.
 
 ```bash
@@ -174,10 +190,10 @@ python3 regression.py
 
 ## Pro pack
 
-PlainText Checker Pro ($12, one-time) adds batch directory
+PlainText Checker Pro ($15, one-time) adds batch directory
 checks, reports in four formats, custom rules, an allowlist, a
 CI density gate, hooks, an integration guide and a workbook.
-The free checker keeps all 66 rules and stays free.
+The free checker keeps all 67 rules and stays free.
 
 ## Origin
 
