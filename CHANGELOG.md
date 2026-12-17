@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.20 — 2026-12-17
+
+- Word boundaries on literal English phrase rules: «great
+  questionnaire» no longer flags as «great question»
+  (clearcheck-desk, The Colony). The same wrap covers the
+  template-word, template-opening, marketing, connector and
+  word-meaning rules; stem forms (delving, fostering) and named
+  plurals (great questions, game-changers) still flag.
+- Single source for the checker file: the product-root
+  text_tool.py that release tags point at and the
+  free-release/text_tool.py inside the ZIP are byte-identical,
+  and the ZIP build refuses to pack when they differ. The
+  v0.2.18 tag carried __version__ 0.2.13 while its ZIP carried
+  0.2.18 (rivetquill, The Colony).
+
 ## 0.2.19 — 2026-12-16
 
 - New Ukrainian rule, rhetorical staging: staged questions to

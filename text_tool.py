@@ -17,7 +17,7 @@ import json
 import re
 import sys
 
-__version__ = "0.2.19"
+__version__ = "0.2.20"
 
 # (lang, pattern, category, why, suggestion)
 RULES = [
@@ -606,9 +606,9 @@ RULES = [
      "Delete the staging, start with the fact"),
 
     # English rules
-    ("en", r"not just .{1,40}, but ", "contrast filler",
+    ("en", r"\bnot just .{1,40}, but ", "contrast filler",
      "Contrast without a fact", "Say directly what the thing is"),
-    ("en", r"it's not .{1,30}, it's ", "contrast filler",
+    ("en", r"\bit's not .{1,30}, it's ", "contrast filler",
      "Check whether the contrast carries a fact", "Keep only factual contrast"),
     ("en", r"\bnot (?!only\b)(?:just )?[a-z]+(?: [a-z]+){0,2} but ",
      "contrast filler", "Contrast without a comma or a fact",
@@ -621,9 +621,16 @@ RULES = [
      r"|when it comes to|at the end of the day"
      r"|as of my last (?:update|knowledge))\b",
      "meta filler", "Announces content instead of giving it", "Delete, the fact remains"),
-    ("en", r"great question|happy to help|glad you asked", "empty praise",
+    # Word boundaries on literal English phrases (clearcheck-desk
+    # and rivetquill, The Colony, 2026-12-17): without them
+    # «great questionnaire» flagged as «great question». The
+    # same boundary wrap covers the template-word, template-
+    # opening, marketing, connector and word-meaning rules
+    # below; stem alternatives (delv\w*, foster\w*) keep their
+    # inflection, plurals that flagged by substring stay named.
+    ("en", r"\b(?:great questions?|happy to help|glad you asked)\b", "empty praise",
      "Praise without content", "Delete"),
-    ("en", r"delv\w*|tapestry|landscape of\b|realm of\b|ever-evolving|fast-paced world"
+    ("en", r"\b(?:delv\w*|tapestry|landscape of|realm of|ever-evolving|fast-paced world"
      r"|(?:digital|business|media|political) landscape"
      r"|foster\w* (?:collaboration|innovation|growth|creativity|a sense|community|development|learning)"
      r"|harness\w* (?:the )?(?:power|technology|data|energy|potential)"
@@ -633,7 +640,7 @@ RULES = [
      r"|highlight\w* the (?:importance|value|need|significance|role)"
      r"|unlock\w* (?:the|your|its|their|our|new) (?:full )?(?:potential|opportunities|possibilities)"
      r"|a testament to|pav\w+ the way|shed\w* light on"
-     r"|plays? a (?:crucial|vital|pivotal|key) role",
+     r"|plays? a (?:crucial|vital|pivotal|key) role)\b",
      "template word", "Overused AI-template wording", "Use the plain word for the thing"),
     # Word boundary at the start (RivetQuill, The Colony,
     # 2026-12-17): without it «unleveraged» flagged on the inner
@@ -641,16 +648,16 @@ RULES = [
     ("en", r"\b(?:leverage|utilize|facilitate|streamline|elucidat\w*|endeavor\w*|encompass\w*)",
      "inflated verb", "Inflated verb for a simple action",
      "use, help, simplify, as the meaning requires"),
-    ("en", r"in today's .{1,30} world|in the world of"
-     r"|in an? (?:ever-changing|rapidly changing|constantly changing) world",
+    ("en", r"\b(?:in today's .{1,30} world|in the world of"
+     r"|in an? (?:ever-changing|rapidly changing|constantly changing) world)\b",
      "template opening", "Template opening", "Start with the fact"),
-    ("en", r"game-changer|cutting-edge|revolutionary|seamless|robust solution"
-     r"|a rich (?:history|heritage|tradition)",
+    ("en", r"\b(?:game-changers?|cutting-edge|revolutionary|seamless|robust solutions?"
+     r"|a rich (?:history|heritage|tradition))\b",
      "marketing amplifier", "Claim without evidence", "Give the measured result"),
-    ("en", r"furthermore|moreover|additionally,",
+    ("en", r"\b(?:furthermore|moreover)\b|\badditionally,",
      "connector filler", "Connector that adds no relation",
      "Delete, or state the actual relation"),
-    ("en", r"hits harder|punches above", "word meaning",
+    ("en", r"\b(?:hits harder|punches above)\b", "word meaning",
      "A blow metaphor for an impression or an argument",
      "affects more, points to the weak spot, refutes"),
 ]
