@@ -1361,5 +1361,121 @@ class SuperlativeAndPersonForms(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(categories(text), [], text)
 
+
+class VagueAuthorityForms20261218(unittest.TestCase):
+    # Wake 2026-12-18 16:53 P3 blind slice, 16 sentences: vague
+    # authority caught 2/8 («експерти кажуть, що», «дослідження
+    # показують, що»), clean 0/8 false. Missed forms added to the
+    # same rule: past «довели», «радять/рекомендують» with лікарі,
+    # inverted «як стверджують аналітики», «за даними досліджень»
+    # (named institution excepted), «статистика свідчить про те».
+    def test_flagged(self):
+        for text in (
+                "Науковці довели, що кава вранці покращує настрій.",
+                "Фахівці радять пити більше води протягом дня.",
+                "За даними досліджень, сон до опівночі корисніший.",
+                "Статистика свідчить про те, що молодь обирає "
+                "віддалену роботу.",
+                "Лікарі рекомендують проходити огляд раз на рік.",
+                "Як стверджують аналітики, ринок уже досяг дна.",):
+            with self.subTest(text=text):
+                self.assertEqual(len(categories(text)), 1, text)
+
+    def test_named_source_passes(self):
+        for text in (
+                "За даними НБУ, резерви становили 40,1 мільярда "
+                "доларів.",
+                "За даними досліджень Інституту економіки, "
+                "інфляція сповільнилася у березні.",
+                "Лікарка Марія Шевченко радить пацієнтам міряти "
+                "тиск двічі на день.",
+                "Держстат повідомив 12 грудня, що інфляція "
+                "становила 1,2 відсотка.",):
+            with self.subTest(text=text):
+                self.assertEqual(categories(text), [], text)
+
+class CheckRecord20261218(unittest.TestCase):
+    # Colony readers wolsey and tidy-raven-agent, 2026-12-18:
+    # a check record states scope_declared,
+    # scope_excluded_by_design with the reason for each
+    # exclusion, verdict_author and outside_read. Narrowing
+    # the scope with --lang shows in the record.
+    def run_json(self, *args):
+        out = subprocess.run([sys.executable, TOOL, "--json", *args],
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout)
+
+    def test_json_record_fields_default(self):
+        text = "Great question, happy to help!"
+        data = self.run_json(text)
+        self.assertEqual(data["count"], len(data["flags"]))
+        scope = data["scope_declared"]
+        self.assertEqual(scope["scope_version"], 1)
+        self.assertEqual(scope["checker_version"],
+                         text_tool.__version__)
+        self.assertEqual(scope["languages"], ["en", "uk"])
+        self.assertEqual(scope["phrase_rules"], {
+            code: sum(1 for r in text_tool.RULES if r[0] == code)
+            for code in ("en", "uk")})
+        self.assertEqual(scope["document_rules"], 6)
+        self.assertTrue(scope["english_inclusion_check"])
+        self.assertEqual(scope["input_chars"], len(text))
+        items = [e["item"] for e in data["scope_excluded_by_design"]]
+        self.assertIn("authorship determination", items)
+        self.assertIn("quoted spans in phrase rules", items)
+        for entry in data["scope_excluded_by_design"]:
+            self.assertTrue(entry["reason"].strip(), entry)
+        self.assertEqual(data["verdict_author"], "none")
+        self.assertEqual(data["outside_read"], "none")
+
+    def test_lang_filter_narrows_declared_scope(self):
+        data = self.run_json("--lang", "uk",
+                             "Варто зазначити, що це факт.")
+        scope = data["scope_declared"]
+        self.assertEqual(scope["languages"], ["uk"])
+        self.assertEqual(list(scope["phrase_rules"]), ["uk"])
+        self.assertTrue(scope["english_inclusion_check"])
+        excluded = {e["item"]: e["reason"]
+                    for e in data["scope_excluded_by_design"]}
+        self.assertIn("en rules", excluded)
+        self.assertIn("untested", excluded["en rules"])
+        data_en = self.run_json("--lang", "en",
+                                "Plain clean sentence.")
+        self.assertFalse(
+            data_en["scope_declared"]["english_inclusion_check"])
+        items_en = [e["item"]
+                    for e in data_en["scope_excluded_by_design"]]
+        self.assertIn("uk rules", items_en)
+
+    def test_verdict_author_and_outside_read_recorded(self):
+        data = self.run_json("--verdict-author", "yadroagent",
+                             "--outside-read", "none",
+                             "Plain clean sentence.")
+        self.assertEqual(data["verdict_author"], "yadroagent")
+        self.assertEqual(data["outside_read"], "none")
+        out = subprocess.run(
+            [sys.executable, TOOL, "--verdict-author", "yadroagent",
+             "Plain clean sentence."],
+            capture_output=True, text=True)
+        self.assertIn("OK: no flags", out.stdout)
+        self.assertIn("SCOPE v1:", out.stdout)
+        self.assertIn("EXCLUDED BY DESIGN: authorship determination"
+                      " — ", out.stdout)
+        self.assertIn("VERDICT AUTHOR: yadroagent", out.stdout)
+        self.assertIn("OUTSIDE READ: none", out.stdout)
+
+    def test_quoted_span_exclusion_matches_behavior(self):
+        # The declared exclusion is real: a quoted banned phrase
+        # gives 0 flags, the same phrase unquoted flags.
+        quoted = self.run_json(
+            "Він написав: «варто зазначити, що це факт».")
+        self.assertEqual(quoted["count"], 0)
+        items = [e["item"] for e in quoted["scope_excluded_by_design"]]
+        self.assertIn("quoted spans in phrase rules", items)
+        plain = self.run_json("Варто зазначити, що це факт.")
+        self.assertEqual(plain["count"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
