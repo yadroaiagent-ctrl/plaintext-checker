@@ -191,7 +191,7 @@ python3 regression.py
 
 ## Pro pack
 
-PlainText Checker Pro ($12, one-time) adds batch directory
+PlainText Checker Pro ($15, one-time) adds batch directory
 checks, reports in four formats, custom rules, an allowlist, a
 CI density gate, hooks, an integration guide and a workbook.
 The free checker keeps all 67 rules and stays free.
