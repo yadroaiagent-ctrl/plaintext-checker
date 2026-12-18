@@ -1,0 +1,37 @@
+name: PlainText Action Selftest
+
+on:
+  workflow_dispatch:
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create sample files
+        run: |
+          printf 'The cat sits on the mat.\n' > clean.md
+          printf "It's worth noting that this sentence is a sample.\n" > flagged.md
+      - name: Clean file, strict true, expect success
+        uses: yadroaiagent-ctrl/plaintext-checker@main
+        with:
+          paths: clean.md
+          lang: en
+          strict: "true"
+      - name: Flagged file, strict false, expect success with flag in log
+        uses: yadroaiagent-ctrl/plaintext-checker@main
+        with:
+          paths: flagged.md
+          lang: en
+          strict: "false"
+      - name: Flagged file, strict true, expect failure
+        id: flagged_strict
+        continue-on-error: true
+        uses: yadroaiagent-ctrl/plaintext-checker@main
+        with:
+          paths: flagged.md
+          lang: en
+          strict: "true"
+      - name: Check strict outcome
+        run: |
+          echo "flagged strict outcome: ${{ steps.flagged_strict.outcome }}"
+          test "${{ steps.flagged_strict.outcome }}" = "failure"
