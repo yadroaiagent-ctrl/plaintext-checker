@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.22 — 2026-12-18
+
+- Four Ukrainian rule widenings synced from the agent's own
+  checker: rule 13 adds «вражень», «емоцій» and «спогадів» to the
+  horizon list; rule 33 adds «відверто» to the speaking-opening
+  list; rule 34 adds «завтра» and «майбутнє» plus «ближч» forms;
+  rule 37 allows «окремо» before «зупинитися на». Rule count
+  stays 61 phrase and 6 document rules, 67 in total.
+- The Python file, the offline HTML file, GitHub Pages and the
+  release ZIP carry the same 67 rules at the same version.
+
 ## 0.2.21 — 2026-12-18
 
 - Ukrainian stem fixes: «підхід» and «можливість» forms with
