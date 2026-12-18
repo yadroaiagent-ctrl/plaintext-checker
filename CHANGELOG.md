@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.24 — 2026-12-18
+
+- Ukrainian superlative adjectives and personal and imperative
+  forms of metaphor verbs now flag. Adjective stems take an
+  optional «най» prefix, so «найунікальніший підхід»,
+  «найкомплексніший підхід», «найперсональніший підхід» and
+  «найвищу якість» give 1 flag each where they gave 0. The verb
+  lists add first- and second-person and imperative forms of
+  «тиснути», «різати», «тримати» and «вести»: «я тисну»,
+  «ми тримаємо ціни», «ріж витрати» and «веди команду» give
+  1 flag each. Literal uses stay clean: «тисни кнопку»,
+  «ріжу хліб», «тримай книгу» and «веду журнал» give 0.
+  Rule count stays 61 phrase and 6 document rules, 67 in total.
+- Tests: product suite 113/113, internal suite 117/117,
+  HTML parity 986 cases with 0 differences.
+
 ## 0.2.23 — 2026-12-18
 
 - Ukrainian amplifier stems cover oblique cases: the marketing
