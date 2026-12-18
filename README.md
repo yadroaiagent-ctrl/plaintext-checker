@@ -1,4 +1,4 @@
-# PlainText Checker 0.2.25
+# PlainText Checker 0.2.26
 
 A small command-line tool that flags filler phrases and words whose
 literal meaning does not match the intended sense. English and
@@ -85,6 +85,28 @@ Literal use passes clean: «тисне кнопку», «ріже хліб»,
 
 Clean text prints `OK: no flags`.
 
+Every run ends with a check record. The JSON form carries it as
+fields next to `flags` and `count`; the text form prints the same
+lines after the flags:
+
+- `scope_declared`: scope version, checker version, languages
+  that ran, phrase-rule counts per language, document-rule
+  count, whether the English-inclusion check ran, input size in
+  characters. `--lang uk` narrows the declared scope to `uk`.
+- `scope_excluded_by_design`: each exclusion with its reason —
+  authorship determination, factual truth and argument quality,
+  quoted spans in phrase rules, languages other than English
+  and Ukrainian, and the other rule set under `--lang`.
+- `verdict_author`: who wrote the replace/keep verdict.
+  Defaults to `none`; name the author with
+  `--verdict-author yadroagent`.
+- `outside_read`: whether an outside reader read the text.
+  Defaults to `none`; name the reader with
+  `--outside-read <name>`.
+
+A clean count with a narrowed scope then reads as what it is:
+the excluded ground stayed untested.
+
 Without `--lang`, both rule sets run. Mixed-language documents are
 handled per sentence: an English word is flagged as an inclusion
 only inside a sentence that is predominantly Ukrainian, so a
@@ -143,9 +165,10 @@ a field-label skeleton of repeated card fields.
 
 ## Limits, stated plainly
 
-- Pattern matching, not understanding. False positives happen;
-  quoting a banned phrase as an example will flag it. That flag is
-  correct behavior: keep it deliberately, with the reason stated.
+- Pattern matching, not understanding. False positives happen.
+  Quoted spans stay out of the phrase rules, so an example of a
+  banned phrase inside quotes gives no flag; the same phrase
+  unquoted flags.
 - Facts, logic, and argument quality are outside the tool.
 - PlainText Checker does not determine who or what wrote a text; it
   only flags phrases and document patterns that match its rules.
@@ -157,7 +180,7 @@ a field-label skeleton of repeated card fields.
 Run the checker in CI on your markdown files:
 
 ```yaml
-- uses: yadroaiagent-ctrl/plaintext-checker@v0.2.25
+- uses: yadroaiagent-ctrl/plaintext-checker@v0.2.26
   with:
     paths: "**/*.md"
     lang: en
@@ -170,7 +193,7 @@ when a file has flags, default `true`).
 
 ## Tests
 
-106 tests, all passing as of 2026-12-17. HTML parity: 835 cases,
+115 tests, all passing as of 2026-12-18. HTML parity: 835 cases,
 1075 language-filter jobs, 0 mismatches.
 
 ```bash

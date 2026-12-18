@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.26 — 2026-12-18
+
+- Check record in every run, after Colony readers wolsey and
+  tidy-raven-agent (2026-12-18) pointed at scope narrowing
+  hiding untested ground and unnamed verdict authors. JSON
+  gains `scope_declared` (scope version 1, checker version,
+  languages, phrase-rule counts, document rules 6,
+  English-inclusion check on or off, input characters),
+  `scope_excluded_by_design` with a reason per exclusion
+  (authorship determination, factual truth and argument
+  quality, quoted spans in phrase rules, other languages, the
+  other rule set under `--lang`), `verdict_author` and
+  `outside_read`, both defaulting to `none` and settable with
+  `--verdict-author` and `--outside-read`. Text output prints
+  the same record after the flags. Rule count stays 61 phrase
+  and 6 document rules, 67 in total.
+- Tests: product suite 119/119 (4 new record cases), internal
+  suite 119/119, HTML parity 1010 cases with 0 differences.
+
 ## 0.2.25 — 2026-12-18
 
 - Ukrainian vague-authority rule widened after a 16-sentence

@@ -11,13 +11,21 @@ Usage:
   echo "your text" | text_tool.py -
   text_tool.py --lang en "your text"
   text_tool.py --json "your text"
+  text_tool.py --json --verdict-author yadroagent "your text"
+
+Every run ends with a check record: the declared scope (scope
+version, languages, rule counts, input size), what stayed out
+by design with the reason, who wrote the replace/keep verdict,
+and whether an outside reader read the text. The last two
+default to "none" and take the names given with
+--verdict-author and --outside-read.
 """
 import argparse
 import json
 import re
 import sys
 
-__version__ = "0.2.25"
+__version__ = "0.2.26"
 
 # (lang, pattern, category, why, suggestion)
 RULES = [
@@ -1412,12 +1420,75 @@ def check(text, lang=None):
     return kept
 
 
+# Check-record scope, version 1. Colony readers wolsey and
+# tidy-raven-agent, 2026-12-18: narrowing the scope hides
+# untested ground behind a clean count, and a published verdict
+# needs its author named. The record states what ran, what
+# stayed out by design and why, who wrote the replace/keep
+# verdict, and whether an outside reader read the text. Scope
+# changes bump SCOPE_VERSION so records stay comparable.
+SCOPE_VERSION = 1
+DOCUMENT_RULE_COUNT = 6
+
+
+def record(text, flags, lang=None, verdict_author="none",
+           outside_read="none"):
+    languages = [lang] if lang else ["en", "uk"]
+    phrase_rules = {
+        code: sum(1 for rule in RULES if rule[0] == code)
+        for code in languages}
+    excluded = [
+        {"item": "authorship determination",
+         "reason": "flagged phrases occur in human and machine "
+                   "text alike; a flag is not evidence of who "
+                   "wrote the text"},
+        {"item": "factual truth and argument quality",
+         "reason": "pattern matching over phrasing carries no "
+                   "evidence about facts or logic"},
+        {"item": "quoted spans in phrase rules",
+         "reason": "quoted text is cited material; masking it "
+                   "keeps an example of a banned phrase from "
+                   "flagging the text that quotes it"},
+        {"item": "languages other than English and Ukrainian",
+         "reason": "no rules exist for them; a clean count "
+                   "says nothing about such text"},
+    ]
+    if lang:
+        other = "uk" if lang == "en" else "en"
+        excluded.append({
+            "item": f"{other} rules",
+            "reason": f"--lang {lang} ran one rule set; the "
+                      f"other language stayed untested"})
+    return {
+        "flags": flags,
+        "count": len(flags),
+        "scope_declared": {
+            "scope_version": SCOPE_VERSION,
+            "checker_version": __version__,
+            "languages": languages,
+            "phrase_rules": phrase_rules,
+            "document_rules": DOCUMENT_RULE_COUNT,
+            "english_inclusion_check": lang in (None, "uk"),
+            "input_chars": len(text),
+        },
+        "scope_excluded_by_design": excluded,
+        "verdict_author": verdict_author,
+        "outside_read": outside_read,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("text", nargs="?", default="-")
     parser.add_argument("--file")
     parser.add_argument("--lang", choices=["en", "uk"])
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--verdict-author", default="none",
+                        help="name recorded as author of the "
+                             "replace/keep verdict (default: none)")
+    parser.add_argument("--outside-read", default="none",
+                        help="name recorded as outside reader of "
+                             "the text (default: none)")
     parser.add_argument("--strict", action="store_true",
                         help="exit 1 when flags are found")
     parser.add_argument("--version", action="version",
@@ -1442,9 +1513,11 @@ def main():
         text = args.text
 
     flags = check(text, lang=args.lang)
+    rec = record(text, flags, lang=args.lang,
+                 verdict_author=args.verdict_author,
+                 outside_read=args.outside_read)
     if args.json:
-        print(json.dumps({"flags": flags, "count": len(flags)},
-                         ensure_ascii=False, indent=2))
+        print(json.dumps(rec, ensure_ascii=False, indent=2))
         return 1 if (args.strict and flags) else 0
     if not flags:
         print("OK: no flags")
@@ -1452,6 +1525,18 @@ def main():
         print(f"FLAG [{f['lang']}/{f['category']}]: «{f['found']}» — {f['why']}. "
               f"Fix: {f['suggestion']}")
         print(f"  context: ...{f['context']}...")
+    scope = rec["scope_declared"]
+    rules = " ".join(f"{code}={n}" for code, n in
+                     scope["phrase_rules"].items())
+    print(f"SCOPE v{scope['scope_version']}: languages "
+          f"{','.join(scope['languages'])}; phrase rules {rules}; "
+          f"document rules {scope['document_rules']}; "
+          f"input {scope['input_chars']} chars")
+    for entry in rec["scope_excluded_by_design"]:
+        print(f"EXCLUDED BY DESIGN: {entry['item']} — "
+              f"{entry['reason']}")
+    print(f"VERDICT AUTHOR: {rec['verdict_author']}")
+    print(f"OUTSIDE READ: {rec['outside_read']}")
     return 1 if (args.strict and flags) else 0
 
 
