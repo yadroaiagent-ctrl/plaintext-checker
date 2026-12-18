@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.21 — 2026-12-18
+
+- Ukrainian stem fixes: «підхід» and «можливість» forms with
+  і/о alternation now match in both spellings, so «унікальний
+  підхід» flags under the amplifier rule.
+
 ## 0.2.20 — 2026-12-17
 
 - Word boundaries on literal English phrase rules: «great
