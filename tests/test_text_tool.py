@@ -1309,5 +1309,57 @@ class AmplifierStemCases(unittest.TestCase):
                 self.assertEqual(categories(text), [], text)
 
 
+
+class SuperlativeAndPersonForms(unittest.TestCase):
+    # Wake 2026-12-18 16:38 P4: superlative adjectives
+    # («найунікальніший підхід») and 1st/2nd-person plus imperative
+    # metaphor verbs («я тисну», «тримай ціни») passed with 0 flags
+    # in 15 of 16 generated sentences; stems carried only the
+    # positive degree and 3rd-person forms. Optional «най» prefix
+    # and the missing verb forms added.
+    def test_superlative_flagged(self):
+        for text in (
+                "Це найунікальніший підхід до навчання.",
+                "Ми пропонуємо найінноваційніший сервіс на ринку.",
+                "Компанія обрала найкомплексніший підхід до "
+                "обслуговування.",
+                "Гарантуємо найвищу якість обслуговування.",
+                "Товар найвищої якості чекає на вас.",
+                "Пропонуємо найперсональніший підхід до кожного "
+                "клієнта.",
+                "Це найнеймовірніший досвід покупок."):
+            with self.subTest(text=text):
+                self.assertEqual(len(categories(text)), 1, text)
+
+    def test_person_and_imperative_verbs_flagged(self):
+        for text in (
+                "Я тисну на команду, щоб встигнути до п'ятниці.",
+                "Ми тримаємо ціни на рівні минулого року.",
+                "Я ріжу бюджет відділу на третину.",
+                "Я веду проєкт до завершення.",
+                "Ти тиснеш на підлеглих щодня.",
+                "Ви тримаєте ринок у напрузі.",
+                "Тисни на постачальника, хай дасть знижку.",
+                "Тримай ціни, не піднімай до весни.",
+                "Ріж витрати на рекламу.",
+                "Веди команду до перемоги."):
+            with self.subTest(text=text):
+                self.assertEqual(len(categories(text)), 1, text)
+
+    def test_literal_forms_pass(self):
+        for text in (
+                "Я тисну кнопку живлення.",
+                "Я тримаю книгу в руках.",
+                "Я ріжу хліб на скибки.",
+                "Я веду журнал обліку.",
+                "Тисни кнопку, щоб увімкнути прилад.",
+                "Тримай книгу обома руками.",
+                "Ріж хліб гострим ножем.",
+                "Найвища гора країни має 2061 метр.",
+                "Найунікальніший підхід дав 12 відсотків "
+                "зростання за рік."):
+            with self.subTest(text=text):
+                self.assertEqual(categories(text), [], text)
+
 if __name__ == "__main__":
     unittest.main()
