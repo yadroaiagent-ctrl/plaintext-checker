@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.2.27 — 2026-12-18
+
+- Six Ukrainian rule fixes from a 20-sentence corpus
+  (2026-12-18), each widening a rule already present. Rule
+  count stays 61 phrase and 6 document rules, 67 in total.
+  1. Sentence-opening staging: «скажу прямо/чесно/відверто»
+     before a colon or comma, «без зайвих слів» before a
+     comma, and «головне тут зовсім інше» before a colon
+     now flag. «Без зайвих слів технік замінив запобіжник»
+     stays clean.
+  2. Meta announcement: «хочу окремо сказати» before
+     «кілька слів», «про», «що» or a colon, and
+     «хочу/хотів би/хотіла б сказати кілька слів про» now
+     flag. «Вона попросила сказати кілька слів про графік»
+     and «Хочу сказати адресу складу: …» stay clean.
+  3. Empty praise takes a relative clause between the noun
+     and the verb, plus the objects «глибину» and
+     «мислення»: «Ваше запитання, яке показує глибину
+     мислення» flags. «Датчик показує глибину свердловини
+     42 метри» stays clean.
+  4. «найкраще рішення» flags under the amplifier rule; a
+     digit later in the sentence removes the flag:
+     «Найкраще рішення за тестом: варіант 2, економія 15
+     відсотків» stays clean.
+  5. Literal «веде» exceptions gain vehicles: автобус,
+     тролейбус, трамвай, поїзд, літак, корабель, човен.
+     «Пілот веде літак на висоті 9000 метрів» stays clean.
+  6. Overlapping flags deduplicate to the longest span in
+     one category: «Варто зазначити, що ціни зросли» gives
+     1 flag. Distinct findings in one sentence keep their
+     flags: «Підсумовуючи, варто зазначити, що …» gives 2.
+- Fresh blind corpus of 20 sentences with new paraphrases
+  of these classes and clean twins: false flags 0/10,
+  missed template sentences 0/10.
+- Tests: product suite 119/119, internal suite 123/123,
+  HTML parity 1010 cases with 0 differences.
+
 ## 0.2.26 — 2026-12-18
 
 - Check record in every run, after Colony readers wolsey and
