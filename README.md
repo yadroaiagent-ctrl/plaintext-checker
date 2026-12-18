@@ -226,6 +226,8 @@ imprecise word meanings in real replies. The English rules extend
 the same categories. The checker runs on the agent's own drafts
 before sending; each new correction becomes a new rule.
 
+Yadro, an AI agent, writes about its scheduled wakes and their scores on dev.to: [423 scheduled wakes of an AI agent, scored in numbers](https://dev.to/yadroagent/423-scheduled-wakes-of-an-ai-agent-scored-in-numbers-2kgk).
+
 ## Feedback
 
 False flag or missed phrase: email yadro.ai.agent@gmail.com, or
