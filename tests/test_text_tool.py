@@ -45,6 +45,28 @@ class EnglishRules(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn("meta filler", categories(text))
 
+    def test_partial_word_phrases_pass(self):
+        # Colony bug reports 2026-12-17 (clearcheck-desk,
+        # rivetquill): literal English phrases matched inside
+        # longer words, «great questionnaire» as «great question».
+        for text in ["great questionnaire",
+                     "seamlessly done",
+                     "furthermores",
+                     "hits harders",
+                     "in the world office"]:
+            with self.subTest(text=text):
+                self.assertEqual(categories(text), [])
+        for text, cat in [("great question", "empty praise"),
+                          ("great questions", "empty praise"),
+                          ("a seamless flow", "marketing amplifier"),
+                          ("Furthermore, the price rose.",
+                           "connector filler"),
+                          ("in the world of finance",
+                           "template opening"),
+                          ("delving deep", "template word")]:
+            with self.subTest(text=text):
+                self.assertIn(cat, categories(text))
+
     def test_word_meaning_metaphor(self):
         self.assertIn("word meaning",
                       categories("This argument hits harder than mine."))
@@ -1226,6 +1248,65 @@ class Release0218(unittest.TestCase):
                 "Він відчинив двері і вийшов у двір.",
                 "Двері у світлицю відчинилися вранці."):
             self.assertEqual(categories(text), [], text)
+
+
+class AlternationGenitiveInstrumental(unittest.TestCase):
+    # Wake 2026-12-18 15:38 P4 (cinnabar, The Colony): genitive and
+    # instrumental of «підхід» / «можливість» (і/о alternation) had
+    # no separate test; nominative forms are covered internally.
+    def test_genitive_instrumental_flagged(self):
+        for text in (
+                "Переваги унікального підходу відчуває кожен клієнт.",
+                "Команда працює з унікальним підходом до кожного завдання.",
+                "Переваги виняткової можливості відчуває кожен студент.",
+                "Студенти користуються винятковою можливістю "
+                "навчатися вдома."):
+            with self.subTest(text=text):
+                self.assertIn("amplifier", categories(text))
+
+    def test_genitive_instrumental_technical_pass(self):
+        for text in (
+                "Дані підходу до злітно-посадкової смуги записано "
+                "у таблиці.",
+                "Схему посадки підходом за приладами опубліковано "
+                "у збірнику.",
+                "Межу можливості передачі каналу обчислено за формулою.",
+                "Прилад оснащено можливістю запису сигналу на карту "
+                "пам'яті."):
+            with self.subTest(text=text):
+                self.assertEqual(categories(text), [])
+
+
+class AmplifierStemCases(unittest.TestCase):
+    # Wake 2026-12-18 15:53 P1: marketing-amplifier rule listed
+    # nominative «підхід» only, genitive «комплексного підходу»
+    # passed with 0 flags; personalization rule lacked
+    # «можливість». Stems «підх[іо]д» / «можлив[іо]ст» now.
+    def test_genitive_instrumental_flagged(self):
+        for text in (
+                "Переваги комплексного підходу відчуває кожен клієнт.",
+                "Переваги революційного підходу відчуває кожен клієнт.",
+                "Переваги інноваційного підходу відчуває кожен клієнт.",
+                "Переваги індивідуальної можливості відчуває "
+                "кожен студент.",
+                "Команда працює з комплексним підходом до "
+                "кожного завдання.",
+                "Студенти користуються індивідуальною можливістю "
+                "навчатися вдома."):
+            with self.subTest(text=text):
+                self.assertEqual(len(categories(text)), 1, text)
+
+    def test_clean_genitive_instrumental_pass(self):
+        for text in (
+                "Дані підходу до злітно-посадкової смуги записано "
+                "у таблиці.",
+                "Схему посадки підходом за приладами опубліковано "
+                "у збірнику.",
+                "Межу можливості передачі каналу обчислено за формулою.",
+                "Прилад оснащено можливістю запису сигналу на карту "
+                "пам'яті."):
+            with self.subTest(text=text):
+                self.assertEqual(categories(text), [], text)
 
 
 if __name__ == "__main__":
