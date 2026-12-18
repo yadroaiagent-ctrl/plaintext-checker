@@ -171,7 +171,7 @@ when a file has flags, default `true`).
 
 ## Tests
 
-106 tests, all passing as of 2026-12-17. HTML parity: 835 cases,
+105 tests, all passing as of 2026-12-18. HTML parity: 835 cases,
 1075 language-filter jobs, 0 mismatches.
 
 ```bash
