@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.25 — 2026-12-18
+
+- Ukrainian vague-authority rule widened after a 16-sentence
+  blind slice caught 2 of 8 template sentences. Past-tense
+  «науковці довели, що», «лікарі радять» and «лікарі
+  рекомендують» without «що», inverted «як стверджують
+  аналітики», «за даними досліджень» with a named-institution
+  exception («за даними досліджень Інституту економіки» stays
+  clean), and «статистика свідчить про те, що» now flag.
+  Named sources with dates and numbers stay clean: 0 of 8
+  false flags on the same slice, 8 of 8 template sentences
+  caught after the fix. Rule count stays 61 phrase and 6
+  document rules, 67 in total.
+- Tests: product suite 115/115, internal suite 119/119,
+  HTML parity 996 cases with 0 differences.
+
 ## 0.2.24 — 2026-12-18
 
 - Ukrainian superlative adjectives and personal and imperative
