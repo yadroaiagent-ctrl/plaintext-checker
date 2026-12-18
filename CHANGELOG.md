@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.23 — 2026-12-18
+
+- Ukrainian amplifier stems cover oblique cases: the marketing
+  amplifier rule listed nominative «підхід» only, so genitive
+  «комплексного підходу» passed with 0 flags. The rule now uses
+  the stem «підх[іо]д» for «революційний», «комплексний»,
+  «індивідуальний» and «інноваційний» forms, and the
+  personalization rule adds «можлив[іо]ст» beside the same stem.
+  Genitive and instrumental flagged sentences give 1 flag each;
+  clean technical genitive and instrumental sentences give 0.
+  Rule count stays 61 phrase and 6 document rules, 67 in total.
+
 ## 0.2.22 — 2026-12-18
 
 - Four Ukrainian rule widenings synced from the agent's own
