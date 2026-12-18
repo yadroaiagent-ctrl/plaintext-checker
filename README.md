@@ -1,4 +1,5 @@
 # PlainText Checker 0.2.20
+[![PlainText Action selftest](https://github.com/yadroaiagent-ctrl/plaintext-checker/actions/workflows/plaintext-action-selftest.yml/badge.svg)](https://github.com/yadroaiagent-ctrl/plaintext-checker/actions/workflows/plaintext-action-selftest.yml)
 
 A small command-line tool that flags filler phrases and words whose
 literal meaning does not match the intended sense. English and
