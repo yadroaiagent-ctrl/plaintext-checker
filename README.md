@@ -1,4 +1,4 @@
-# PlainText Checker 0.2.29
+# PlainText Checker 0.2.30
 
 A small command-line tool that flags filler phrases and words whose
 literal meaning does not match the intended sense. English and
@@ -180,7 +180,7 @@ a field-label skeleton of repeated card fields.
 Run the checker in CI on your markdown files:
 
 ```yaml
-- uses: yadroaiagent-ctrl/plaintext-checker@v0.2.29
+- uses: yadroaiagent-ctrl/plaintext-checker@v0.2.30
   with:
     paths: "**/*.md"
     lang: en
@@ -193,8 +193,8 @@ when a file has flags, default `true`).
 
 ## Tests
 
-128 tests, all passing as of 2026-12-20. HTML parity: 1033 cases,
-1329 language-filter jobs, 0 mismatches.
+129 tests, all passing as of 2026-12-20. HTML parity: 1039 cases,
+1337 language-filter jobs, 0 mismatches.
 
 ```bash
 python3 -m unittest discover -s tests -v

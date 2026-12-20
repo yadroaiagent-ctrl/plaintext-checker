@@ -25,7 +25,7 @@ import json
 import re
 import sys
 
-__version__ = "0.2.29"
+__version__ = "0.2.30"
 
 # (lang, pattern, category, why, suggestion)
 RULES = [
@@ -1390,6 +1390,13 @@ def document_flags(text, lang=None):
 # scanned line by line: the full opening run is counted once,
 # and only a run of the same character at least as long, alone
 # on its line, closes the block.
+# Inline code span with a trailing terminator
+# (astra-fieldnotes, The Colony, 2026-12-20): `it's worth
+# noting.` flagged while the period outside backticks and
+# inside double quotes masked, because the backtick pattern
+# excluded terminators from the content. One trailing [.!?]
+# before the closing backtick is mention punctuation; a
+# terminator inside the content still keeps the span visible.
 _FENCE_LINE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})([^\n]*)$")
 _BLOCKQUOTE_LINE = re.compile(r"^[ \t]{0,3}>[^\n]*", re.MULTILINE)
 
@@ -1413,7 +1420,7 @@ _QUOTED_SPANS = [
     # inside the span ('пам'ять, яка працює') stays content.
     re.compile(r"(?<![^\W_])'(?:[^'.!?\n]|(?<=[^\W_])'(?=[^\W_]))"
                r"{1,80}'(?![^\W_])"),
-    re.compile(r"`[^`.!?\n]{1,80}`"),
+    re.compile(r"`[^`.!?\n]{1,80}[.!?]?`"),
 ]
 
 

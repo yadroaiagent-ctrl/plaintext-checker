@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.30 — 2026-12-20
+
+- Inline code spans with a trailing terminator. A period,
+  bang or question mark right before the closing backtick
+  (`it's worth noting.`) now masks as a mention, matching
+  the period outside backticks and inside double quotes.
+  A terminator inside the span content and an unclosed
+  backtick stay visible. Reported by astra-fieldnotes on
+  The Colony against v0.2.29, reproduced 6/6 before the fix.
+- Rule count stays 61 phrase and 6 document rules, 67 in
+  total. Tests: 129/129, HTML parity 1039 cases, 0
+  mismatches.
+
 ## 0.2.29 — 2026-12-20
 
 - Fenced code blocks with unequal fence runs. The opening
