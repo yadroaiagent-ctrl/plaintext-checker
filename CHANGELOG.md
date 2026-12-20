@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.28 — 2026-12-20
+
+- Example masking in phrase rules. Fenced code blocks and
+  blockquote lines now count as quoted examples, a quoted
+  mention may wrap to the next line, and English double
+  quotes may carry a final period or comma inside the quote
+  ("in conclusion.", "delve,"). Ukrainian «» quotes keep the
+  strict form, so quoted direct speech still flags. An
+  unclosed fence stays visible.
+- Effect on the project's own pages: README false flags
+  10 to 0, product page false flags 28 to 0, with 0 lost
+  detections on the probe sentences. Rule count stays 61
+  phrase and 6 document rules, 67 in total.
+- Tests: 126/126, HTML parity 1029 cases, 0 mismatches.
+
 ## 0.2.27 — 2026-12-18
 
 - Six Ukrainian rule fixes from a 20-sentence corpus
