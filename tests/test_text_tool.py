@@ -1099,6 +1099,51 @@ class QuotedSpanSuppression(unittest.TestCase):
         self.assertIn("meta filler", categories(
             "It is worth noting that the plan is ready.", lang="en"))
 
+    # Own-surface check 2026-12-20: README.md flagged 10 and
+    # product-page.md 28, every flag a mention in a fenced
+    # example, its FLAG output, a blockquote example, an English
+    # mention list, or a quote wrapped across lines.
+    def test_fenced_example_and_output_pass(self):
+        text = (
+            "Usage:\n\n"
+            "```bash\n"
+            "python3 text_tool.py \"It's worth noting that this "
+            "is not just a tool, but a game-changer.\"\n"
+            "```\n\nOutput:\n\n"
+            "```\n"
+            "FLAG [en/meta filler]: «It's worth noting»\n"
+            "  context: ...It's worth noting that this is not "
+            "just a tool,...\n"
+            "```\n")
+        self.assertEqual(categories(text), [])
+
+    def test_unclosed_fence_still_flags(self):
+        self.assertIn("meta filler", categories(
+            "```\nIt's worth noting that the plan is ready."))
+
+    def test_blockquote_example_passes_author_text_flags(self):
+        self.assertEqual(categories(
+            "> It's worth noting that this is not just a tool, "
+            "but a game-changer.\n"), [])
+        self.assertIn("meta filler", categories(
+            "> It's worth noting that this is not just a tool, "
+            "but a game-changer.\n\n"
+            "It's worth noting that the plan is ready."))
+
+    def test_english_mention_list_punctuation_passes(self):
+        # American punctuation puts the period or comma inside
+        # the closing quote even for a fragment mention.
+        self.assertEqual(categories(
+            "Meta filler: \"it's worth noting\" and "
+            "\"in conclusion.\" Template words: \"delve,\" and "
+            "\"ever-evolving\nlandscape.\"", lang="en"), [])
+
+    def test_wrapped_quoted_mention_passes(self):
+        self.assertIn("word meaning", categories(
+            "Це чесніша\nінтерпретація подій."))
+        self.assertEqual(categories(
+            "Приклад: «чесніша\nінтерпретація»."), [])
+
 
 class ParaphraseCorpus20261216(unittest.TestCase):
     """Four paraphrase classes missed on the frozen 20-sentence
@@ -1475,6 +1520,31 @@ class CheckRecord20261218(unittest.TestCase):
         self.assertIn("quoted spans in phrase rules", items)
         plain = self.run_json("Варто зазначити, що це факт.")
         self.assertEqual(plain["count"], 1)
+
+
+
+class Corpus20261220Misses(unittest.TestCase):
+    # Wake corpus 2026-12-20 01:23: FN 4/20, FP 0/20. Gates keep
+    # factual replacement, literal doors, mid-sentence certainty
+    # and concrete «головне — це …» clean.
+    def test_four_misses_flag(self):
+        for text in ["Замість довгих пояснень дайте читачеві ясність.",
+                     "Цей підхід відкриває двері до безмежних можливостей.",
+                     "Безперечно, кожен автор прагне до досконалості у своєму ремеслі.",
+                     "Зрештою, головне — це автентичність вашого голосу."]:
+            with self.subTest(text=text):
+                self.assertNotEqual(categories(text, lang="uk"), [])
+
+    def test_gates_pass(self):
+        for text in ["Замість цукру додав мед у чай.",
+                     "Замість довгих пояснень дайте приклад коду на десять рядків.",
+                     "Він відкриває двері до кімнати ключем.",
+                     "Можливості зберігання обмежені 16 гігабайтами.",
+                     "Він безперечно, як і обіцяв, прийшов о шостій.",
+                     "Головне — це встигнути на поїзд о 07:42.",
+                     "Головне — це якість води у свердловині, її перевірили у лабораторії."]:
+            with self.subTest(text=text):
+                self.assertEqual(categories(text, lang="uk"), [])
 
 
 if __name__ == "__main__":
