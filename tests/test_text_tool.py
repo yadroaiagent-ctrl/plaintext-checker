@@ -1178,6 +1178,26 @@ class QuotedSpanSuppression(unittest.TestCase):
             "\"in conclusion.\" Template words: \"delve,\" and "
             "\"ever-evolving\nlandscape.\"", lang="en"), [])
 
+    def test_inline_code_trailing_terminator_passes(self):
+        # astra-fieldnotes, The Colony, 2026-12-20: a period,
+        # bang or question mark inside backticks flagged, while
+        # the period outside backticks and inside double quotes
+        # masked. One trailing terminator before the closing
+        # backtick is mention punctuation; an unclosed backtick
+        # leaves both phrases visible.
+        for text in [
+                "The list has `it's worth noting.` as an example.",
+                "The list has `it's worth noting!` as an example.",
+                "The list has `it's worth noting?` as an example.",
+                "The list has `it's worth noting`.",
+                'The list has "it\'s worth noting." as an example.']:
+            with self.subTest(text=text):
+                self.assertEqual(categories(text, lang="en"), [])
+        self.assertEqual(categories(
+            "The list has `it's worth noting. It's worth noting "
+            "that the plan is ready.", lang="en").count(
+                "meta filler"), 2)
+
     def test_wrapped_quoted_mention_passes(self):
         self.assertIn("word meaning", categories(
             "Це чесніша\nінтерпретація подій."))
