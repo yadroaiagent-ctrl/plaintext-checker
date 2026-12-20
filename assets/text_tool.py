@@ -25,7 +25,7 @@ import json
 import re
 import sys
 
-__version__ = "0.2.28"
+__version__ = "0.2.29"
 
 # (lang, pattern, category, why, suggestion)
 RULES = [
@@ -1381,9 +1381,16 @@ def document_flags(text, lang=None):
 # double quotes only and the Ukrainian full-sentence case above
 # still flags. An unclosed fence stays visible: recall over
 # Markdown semantics when the block boundary is unproven.
-_FENCED_BLOCK = re.compile(
-    r"^[ \t]{0,3}(`{3,}|~{3,})[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*$",
-    re.MULTILINE | re.DOTALL)
+# Unequal fence runs (astra-fieldnotes, The Colony, 2026-12-20):
+# CommonMark section 4.5 lets a closing run be longer than the
+# opening run, and a shorter run does not close the block. A
+# backreference regex got both directions wrong (3 open / 4
+# close flagged the inside, 4 open / 3 close hid it by counting
+# the fourth opening character as info string), so fences are
+# scanned line by line: the full opening run is counted once,
+# and only a run of the same character at least as long, alone
+# on its line, closes the block.
+_FENCE_LINE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})([^\n]*)$")
 _BLOCKQUOTE_LINE = re.compile(r"^[ \t]{0,3}>[^\n]*", re.MULTILINE)
 
 
@@ -1414,8 +1421,31 @@ def _blank(match):
     return re.sub(r"[^\n]", " ", match.group())
 
 
+def _mask_fenced_blocks(text):
+    chars = list(text)
+    opening = None  # (character, run length, start offset)
+    offset = 0
+    for line in text.splitlines(keepends=True):
+        content = line.rstrip("\n").rstrip("\r")
+        match = _FENCE_LINE.match(content)
+        if opening is None:
+            if match:
+                run = match.group(1)
+                opening = (run[0], len(run), offset)
+        elif (match and match.group(1)[0] == opening[0]
+                and len(match.group(1)) >= opening[1]
+                and not match.group(2).strip(" \t")):
+            for i in range(opening[2], offset + len(line)):
+                if chars[i] != "\n":
+                    chars[i] = " "
+            opening = None
+        offset += len(line)
+    # An unclosed fence stays visible (see the note above).
+    return "".join(chars)
+
+
 def _mask_quoted_spans(text):
-    text = _FENCED_BLOCK.sub(_blank, text)
+    text = _mask_fenced_blocks(text)
     text = _BLOCKQUOTE_LINE.sub(_blank, text)
     for pattern in _QUOTED_SPANS:
         text = pattern.sub(_blank, text)
