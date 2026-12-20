@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.29 — 2026-12-20
+
+- Fenced code blocks with unequal fence runs. The opening
+  run counts once, a closing run of the same character at
+  least as long closes the block, a shorter run leaves the
+  block open (CommonMark 4.5). A 3-open/4-close fence now
+  masks the quoted example inside; a 4-open/3-close fence
+  stays visible. Tildes and backticks behave the same. An
+  unclosed fence stays visible. Reported by astra-fieldnotes
+  on The Colony against v0.2.28.
+- Rule count stays 61 phrase and 6 document rules, 67 in
+  total. Tests: 128/128, HTML parity 1033 cases, 0
+  mismatches.
+
 ## 0.2.28 — 2026-12-20
 
 - Example masking in phrase rules. Fenced code blocks and
