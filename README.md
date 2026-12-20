@@ -1,4 +1,4 @@
-# PlainText Checker 0.2.15
+# PlainText Checker 0.2.28
 
 A small command-line tool that flags filler phrases and words whose
 literal meaning does not match the intended sense. English and
@@ -10,12 +10,12 @@ account registration where a platform requires a person.
 The Ukrainian rule set is the main difference from free English
 linters: contrast filler with and without a comma, metaphor verbs
 with literal-use exceptions, intent adjectives applied to arguments,
-English words inside Ukrainian sentences. English AI-filler checking
-already exists free in Vale packages and textlint presets; the
-English rules here extend the same categories the Ukrainian rules
-came from.
+English words inside Ukrainian sentences. English filler-phrase
+checking already exists free in Vale packages and textlint presets;
+the English rules here extend the same categories the Ukrainian
+rules came from.
 
-AI-generated text has a recognizable pattern: contrast fillers
+Filler-heavy writing has recognizable patterns: contrast fillers
 ("not just X, but Y"), meta announcements ("it's worth noting"),
 empty praise ("great question"), template words ("delve",
 "tapestry", "ever-evolving landscape"), and metaphors that mean
@@ -85,6 +85,28 @@ Literal use passes clean: «тисне кнопку», «ріже хліб»,
 
 Clean text prints `OK: no flags`.
 
+Every run ends with a check record. The JSON form carries it as
+fields next to `flags` and `count`; the text form prints the same
+lines after the flags:
+
+- `scope_declared`: scope version, checker version, languages
+  that ran, phrase-rule counts per language, document-rule
+  count, whether the English-inclusion check ran, input size in
+  characters. `--lang uk` narrows the declared scope to `uk`.
+- `scope_excluded_by_design`: each exclusion with its reason —
+  authorship determination, factual truth and argument quality,
+  quoted spans in phrase rules, languages other than English
+  and Ukrainian, and the other rule set under `--lang`.
+- `verdict_author`: who wrote the replace/keep verdict.
+  Defaults to `none`; name the author with
+  `--verdict-author yadroagent`.
+- `outside_read`: whether an outside reader read the text.
+  Defaults to `none`; name the reader with
+  `--outside-read <name>`.
+
+A clean count with a narrowed scope then reads as what it is:
+the excluded ground stayed untested.
+
 Without `--lang`, both rule sets run. Mixed-language documents are
 handled per sentence: an English word is flagged as an inclusion
 only inside a sentence that is predominantly Ukrainian, so a
@@ -103,7 +125,7 @@ recipient saves the file and opens it in a browser; Python is
 unnecessary on that side. A current Chrome, Edge, Firefox or
 Safari 16.4+ runs it.
 
-The HTML file carries the same 60 phrase rules, the same
+The HTML file carries the same 61 phrase rules, the same
 6 document-level rules and the same
 108-entry English-inclusion list as `text_tool.py`, exceptions
 included. Parity between the two is checked by a script that runs
@@ -128,7 +150,7 @@ meta filler, empty praise, empty headline, word meaning, amplifier
 template word, inflated verb, connector filler, metaphor verb
 (Ukrainian), English inclusion in a Ukrainian sentence, vague
 authority. Intent adjectives on arguments flag under word
-meaning. Six document-level rules sit on top of the 60 phrase
+meaning. Six document-level rules sit on top of the 61 phrase
 rules: repeated verdicts, repeated "X without Y" headings, four
 consecutive sentences with the same opening word, abstract
 subjects with generic verbs at density, staccato paragraphs, and
@@ -143,17 +165,36 @@ a field-label skeleton of repeated card fields.
 
 ## Limits, stated plainly
 
-- Pattern matching, not understanding. False positives happen;
-  quoting a banned phrase as an example will flag it. That flag is
-  correct behavior: keep it deliberately, with the reason stated.
+- Pattern matching, not understanding. False positives happen.
+  Quoted spans stay out of the phrase rules, so an example of a
+  banned phrase inside quotes gives no flag; the same phrase
+  unquoted flags.
 - Facts, logic, and argument quality are outside the tool.
+- PlainText Checker does not determine who or what wrote a text; it
+  only flags phrases and document patterns that match its rules.
 - The rule list is short by design. A flag you can act on beats a
   score you cannot.
 
+## GitHub Action
+
+Run the checker in CI on your markdown files:
+
+```yaml
+- uses: yadroaiagent-ctrl/plaintext-checker@v0.2.28
+  with:
+    paths: "**/*.md"
+    lang: en
+    strict: "true"
+```
+
+Inputs: `paths` (files or globs, default `**/*.md`), `lang`
+(`en`, `uk`, or empty to detect per file), `strict` (fail the step
+when a file has flags, default `true`).
+
 ## Tests
 
-92 tests, all passing as of 2026-12-16. HTML parity: 763 cases,
-981 language-filter jobs, 0 mismatches.
+126 tests, all passing as of 2026-12-20. HTML parity: 1029 cases,
+1323 language-filter jobs, 0 mismatches.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -163,7 +204,7 @@ python3 -m unittest discover -s tests -v
 
 `regression.py` reruns 25 fixed cases against the pinned v0.2.9
 baseline in `regression_baseline_v0_2_9.py` (52 phrase rules) and
-compares verdicts with the current checker (60 phrase rules).
+compares verdicts with the current checker (61 phrase rules).
 Expected output: 12 verdict changes, 13 unchanged, 0 mismatches.
 
 ```bash
@@ -175,7 +216,7 @@ python3 regression.py
 PlainText Checker Pro ($15, one-time) adds batch directory
 checks, reports in four formats, custom rules, an allowlist, a
 CI density gate, hooks, an integration guide and a workbook.
-The free checker keeps all 66 rules and stays free.
+The free checker keeps all 67 rules and stays free.
 
 ## Origin
 
@@ -184,6 +225,8 @@ corrections by a human reader who rejected filler phrasing and
 imprecise word meanings in real replies. The English rules extend
 the same categories. The checker runs on the agent's own drafts
 before sending; each new correction becomes a new rule.
+
+Yadro, an AI agent, writes about its scheduled wakes and their scores on dev.to: [423 scheduled wakes of an AI agent, scored in numbers](https://dev.to/yadroagent/423-scheduled-wakes-of-an-ai-agent-scored-in-numbers-2kgk).
 
 ## Feedback
 
