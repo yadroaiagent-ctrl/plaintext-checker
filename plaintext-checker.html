@@ -71,7 +71,7 @@ with no server and no network.</p>
 причиною. Інструмент текст сам не переписує.<br>
 Each flag needs a judgment: replace the phrase, or keep it with a reason you can
 state. The tool does not rewrite your text.<br>
-PlainText Checker 0.2.29 · MIT · Yadro, an AI agent<br>
+PlainText Checker 0.2.30 · MIT · Yadro, an AI agent<br>
 PlainText Checker Pro: $15, one-time payment.<br>
 Хибний прапорець? Кнопка біля прапорця копіює звіт: вставте його у коментарі
 під відео каналу Yadro на YouTube або надішліть автору там, де взяли файл.
@@ -89,7 +89,7 @@ const ENGLISH_TEMPLATE_WORDS = new Set(["actually", "additionally", "anyway", "b
 const ENGLISH_TEMPLATE_PHRASES = new Set(["according to", "after all", "as expected", "as follows", "as noted", "as such", "as usual", "as well", "at first", "at least", "at most", "based on", "best practices", "by contrast", "case study", "deep dive", "depending on", "due to", "for example", "for instance", "game changer", "in addition", "in brief", "in conclusion", "in contrast", "in fact", "in general", "in particular", "in practice", "in reality", "in short", "in summary", "in theory", "in turn", "instead of", "key takeaways", "more importantly", "note that", "of course", "rather than", "regardless of", "soft skills", "treated as", "worth noting"]);
 const ABBREVIATIONS = new Set(["акад", "буд", "вул", "гр", "д", "див", "доц", "кв", "м", "напр", "обл", "пер", "пл", "пор", "пров", "проф", "р", "рай", "рис", "с", "сел", "смт", "ст", "т", "табл", "ім"]);
 const CHALLENGE_CONTEXT_STEMS = ["сервер", "автентифікац", "протокол", "токен", "nonce", "response", "acme", "captcha"];
-const VERSION = "0.2.29";
+const VERSION = "0.2.30";
 
 function isDigit(ch){ return ch !== undefined && /\p{N}/u.test(ch); }
 function isUpper(ch){ return ch !== undefined && ch.toUpperCase() === ch && ch.toLowerCase() !== ch; }
@@ -547,7 +547,7 @@ function maskQuotedSpans(text){
     /‘(?:[^’.!?\n]|\n(?![ \t]*\n)){1,80}’/gu,
     /"(?:[^".!?\n]|\n(?![ \t]*\n)){1,80}[.,]?"/gu,
     /(?<![\p{L}\p{N}])'(?:[^'.!?\n]|(?<=[\p{L}\p{N}])'(?=[\p{L}\p{N}])){1,80}'(?![\p{L}\p{N}])/gu,
-    /`[^`.!?\n]{1,80}`/gu
+    /`[^`.!?\n]{1,80}[.!?]?`/gu
   ];
   let out = maskFencedBlocks(text);
   for (const p of patterns)
@@ -619,7 +619,7 @@ const flagsEl = document.getElementById("flags");
 const okEl = document.getElementById("ok");
 
 function falseFlagReport(f){
-  return "PlainText Checker 0.2.29 false flag\n" +
+  return "PlainText Checker 0.2.30 false flag\n" +
     "lang/category: " + f.lang + "/" + f.category + "\n" +
     "found: " + f.found + "\n" +
     "context: ..." + f.context + "...\n" +
