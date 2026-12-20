@@ -1121,6 +1121,46 @@ class QuotedSpanSuppression(unittest.TestCase):
         self.assertIn("meta filler", categories(
             "```\nIt's worth noting that the plan is ready."))
 
+    # Unequal fence runs (astra-fieldnotes, The Colony,
+    # 2026-12-20): CommonMark section 4.5, a closing run may be
+    # longer than the opening run, a shorter run does not close
+    # the block. Each case carries the phrase inside the fence
+    # and once outside as a control: a closed block flags the
+    # control only (1), an unclosed block flags both (2).
+    def test_fence_run_lengths(self):
+        phrase = "It's worth noting that the plan is ready."
+        for char in ("~", "`"):
+            for opening, closing, expected in (
+                    (3, 4, 1), (4, 3, 2), (3, 3, 1), (4, 4, 1)):
+                text = (char * opening + "\n" + phrase + "\n"
+                        + char * closing + "\n" + phrase)
+                self.assertEqual(
+                    categories(text, lang="en").count("meta filler"),
+                    expected, (char, opening, closing))
+            # Unclosed fence: inside and control both flag.
+            text = char * 3 + "\n" + phrase + "\n" + phrase
+            self.assertEqual(
+                categories(text, lang="en").count("meta filler"), 2,
+                (char, "unclosed"))
+            # A shorter run inside a longer fence is content;
+            # the matching longer run closes the block.
+            text = (char * 5 + "\n" + phrase + "\n" + char * 3
+                    + "\n" + phrase + "\n" + char * 5 + "\n" + phrase)
+            self.assertEqual(
+                categories(text, lang="en").count("meta filler"), 1,
+                (char, "nested shorter run"))
+
+    def test_fence_run_lengths_literal_cases(self):
+        # Literal forms, also picked up by check_html_parity.py.
+        self.assertEqual(categories(
+            "~~~\nIt's worth noting that the plan is ready.\n"
+            "~~~~\nIt's worth noting that the plan is ready.",
+            lang="en").count("meta filler"), 1)
+        self.assertEqual(categories(
+            "````\nIt's worth noting that the plan is ready.\n"
+            "```\nIt's worth noting that the plan is ready.",
+            lang="en").count("meta filler"), 2)
+
     def test_blockquote_example_passes_author_text_flags(self):
         self.assertEqual(categories(
             "> It's worth noting that this is not just a tool, "
