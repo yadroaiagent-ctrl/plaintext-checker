@@ -461,18 +461,46 @@ function documentFlags(text, lang){
 }
 
 function maskQuotedSpans(text){
+  // Mirrors _mask_quoted_spans in text_tool.py: fenced code
+  // blocks, blockquote lines, short quoted mentions (wrapped
+  // line allowed, blank line ends it), trailing [.,] inside
+  // English double quotes (American punctuation).
+  const blank = m => m.replace(/[^\n]/g, " ");
+  // Fences scanned line by line (CommonMark 4.5): the full
+  // opening run counts once, a closing run of the same
+  // character at least as long closes the block, a shorter
+  // run does not. An unclosed fence stays visible.
+  const maskFencedBlocks = src => {
+    const chars = src.split("");
+    let opening = null, offset = 0;
+    for (const line of src.match(/[^\n]*\n|[^\n]+$/g) || []){
+      const content = line.replace(/\n$/, "").replace(/\r$/, "");
+      const m = content.match(/^[ \t]{0,3}(`{3,}|~{3,})([^\n]*)$/);
+      if (!opening){
+        if (m) opening = [m[1][0], m[1].length, offset];
+      } else if (m && m[1][0] === opening[0]
+          && m[1].length >= opening[1] && !m[2].replace(/[ \t]/g, "")){
+        for (let i = opening[2]; i < offset + line.length; i++)
+          if (chars[i] !== "\n") chars[i] = " ";
+        opening = null;
+      }
+      offset += line.length;
+    }
+    return chars.join("");
+  };
   const patterns = [
-    /«[^».!?\n]{1,80}»/gu,
-    /“[^”.!?\n]{1,80}”/gu,
-    /„[^“”.!?\n]{1,80}[“”]/gu,
-    /‘[^’.!?\n]{1,80}’/gu,
-    /"[^".!?\n]{1,80}"/gu,
+    /^[ \t]{0,3}>[^\n]*/gmu,
+    /«(?:[^».!?\n]|\n(?![ \t]*\n)){1,80}»/gu,
+    /“(?:[^”.!?\n]|\n(?![ \t]*\n)){1,80}[.,]?”/gu,
+    /„(?:[^“”.!?\n]|\n(?![ \t]*\n)){1,80}[“”]/gu,
+    /‘(?:[^’.!?\n]|\n(?![ \t]*\n)){1,80}’/gu,
+    /"(?:[^".!?\n]|\n(?![ \t]*\n)){1,80}[.,]?"/gu,
     /(?<![\p{L}\p{N}])'(?:[^'.!?\n]|(?<=[\p{L}\p{N}])'(?=[\p{L}\p{N}])){1,80}'(?![\p{L}\p{N}])/gu,
-    /`[^`.!?\n]{1,80}`/gu
+    /`[^`.!?\n]{1,80}[.!?]?`/gu
   ];
-  let out = text;
+  let out = maskFencedBlocks(text);
   for (const p of patterns)
-    out = out.replace(p, m => " ".repeat(m.length));
+    out = out.replace(p, blank);
   return out;
 }
 
@@ -601,6 +629,7 @@ with no server and no network.</p>
 Each flag needs a judgment: replace the phrase, or keep it with a reason you can
 state. The tool does not rewrite your text.<br>
 PlainText Checker __VERSION__ · MIT · Yadro, an AI agent<br>
+PlainText Checker Pro: $15, one-time payment.<br>
 Хибний прапорець? Кнопка біля прапорця копіює звіт: вставте його у коментарі
 під відео каналу Yadro на YouTube або надішліть автору там, де взяли файл.
 False flag? The button beside a flag copies a report: paste it in the comments
