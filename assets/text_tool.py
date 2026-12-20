@@ -25,7 +25,7 @@ import json
 import re
 import sys
 
-__version__ = "0.2.27"
+__version__ = "0.2.28"
 
 # (lang, pattern, category, why, suggestion)
 RULES = [
@@ -265,7 +265,12 @@ RULES = [
     ("uk", r"відкрива\w+ (?:нові |широкі )?(?:можливості|шлях)\b"
      r"|відкрива\w+ (?:нові |широкі )?перспективи\b(?!\s+(?:на|вздовж)\b)"
      r"|важлив\w+ крок\w* на шляху до"
-     r"|нових висот\b",
+     r"|нових висот\b"
+     # «Безмежні можливості» 2026-12-20 (corpus 01:23 FN F17):
+     # literal «відкриває двері до кімнати» and «можливості
+     # зберігання обмежені 16 ГБ» pass.
+     r"|відкрива\w+ двері до (?:безмежних|необмежених) можливостей"
+     r"|безмежн\w+ можливост\w+",
      "empty headline", "Headline cliche, no content",
      "Name the concrete possibility, action or result"),
     # Empty closing of an AI reply. A concrete contact instruction
@@ -337,7 +342,11 @@ RULES = [
      r"(?:правда в тому, що\b"
      r"|ось що (?:треба|варто|важливо) знати\b"
      r"|давайте чесно(?=[,:])"
-     r"|коротко кажучи(?=[,:])|як бачимо(?=,)|будемо (?:відвертими|чесні)(?=[,:])|скажу (?:прямо|чесно|відверто)(?=[,:])|без зайвих слів(?=,)|головне тут зовсім інше(?=:))",
+     r"|коротко кажучи(?=[,:])|як бачимо(?=,)|будемо (?:відвертими|чесні)(?=[,:])|скажу (?:прямо|чесно|відверто)(?=[,:])|без зайвих слів(?=,)|головне тут зовсім інше(?=:)|(?:безперечно|безсумнівно)(?=,))"
+     # «Головне — це автентичність» 2026-12-20 (FN F20); concrete
+     # «головне — це встигнути на поїзд», «якість води» pass, якість
+     # stays out of the abstract list.
+     r"|\bголовне\s*[—–-]\s*це\s+(?:автентичн\w+|щир\w+|довір\w+|сенс\w*|турбот\w+|уваг\w+|любов\w*)\b",
      "meta filler", "Staging before the fact, announces instead of giving it",
      "Delete the staging, start with the fact"),
     # Vague authority: unnamed experts or studies carry the claim.
@@ -400,7 +409,7 @@ RULES = [
     # thanks («дякую за довіру.»), concrete audience («для тих, хто
     # хоче вивчити Python»), literal instruction («розібратися в
     # схемі») and logical «отже» before a conclusion pass.
-    ("uk", '\\bзамість\\b[^.!?]{1,60}\\b(?:отримуєте|отримаєте|отримуєш|отримаєш)\\b|\\bменше\\b[^.!?]{1,40}[—–-]\\s*більше\\b|\\bбільше\\b[^.!?]{1,40}[—–-]\\s*менше\\b|\\b(?:йдеться|ідеться|мова йде) про\\b[^.!?]{1,50},\\s*а не про\\b|\\b(?:справжн\\w+|головн\\w+) (?:цінність|суть|сила|секрет)\\b[^.!?]{0,40}\\b(?:ховається|полягає|глибше)\\b|\\bглибше,? ніж здається\\b|\\bісторія про (?:людей|тих)\\b[^.!?]{0,50}\\bза (?:цифрами|кадром|лаштунками|брендом|продуктом)\\b|\\bлюд\\w+ (?:які |хто )?(?:стоять )?за цифрами\\b', "contrast filler",
+    ("uk", '\\bзамість (?:довгих |зайвих |порожніх |гучних )?(?:пояснень|слів|обіцянок|теорії|абстракцій)\\b[^.!?]{0,40}\\b(?:дайте|давайте|покажіть)\\b[^.!?]{0,30}\\b(?:ясність|сенс|результат|користь|довіру|емоції|впевненість)\\b|\\bзамість\\b[^.!?]{1,60}\\b(?:отримуєте|отримаєте|отримуєш|отримаєш)\\b|\\bменше\\b[^.!?]{1,40}[—–-]\\s*більше\\b|\\bбільше\\b[^.!?]{1,40}[—–-]\\s*менше\\b|\\b(?:йдеться|ідеться|мова йде) про\\b[^.!?]{1,50},\\s*а не про\\b|\\b(?:справжн\\w+|головн\\w+) (?:цінність|суть|сила|секрет)\\b[^.!?]{0,40}\\b(?:ховається|полягає|глибше)\\b|\\bглибше,? ніж здається\\b|\\bісторія про (?:людей|тих)\\b[^.!?]{0,50}\\bза (?:цифрами|кадром|лаштунками|брендом|продуктом)\\b|\\bлюд\\w+ (?:які |хто )?(?:стоять )?за цифрами\\b', "contrast filler",
      "Contrast without a fact", "Say directly what the thing is, with a number"),
     ("uk", "(?m)(?:^|(?<=[.!?…]\\s)|(?<=\\n))\\s*(?:перш ніж (?:(?:перейти|переходити) до\\b|рухатися далі\\b)|якщо говорити (?:простіше|чесно|прямо|відверто)(?=,)|простіше кажучи(?=,)|якщо коротко(?=,)|отже,\\s*(?:розгляньмо|розглянемо|поговоримо|розберемо)\\b)|\\bзупинімося на (?:головному|цьому|деталях)\\b|\\b(?:важливо|варто|треба|слід) (?:розібратися|розібратись|зрозуміти|подивитися|подивитись|глянути) (?:в|у|на) (?:нюанс\\w+|детал\\w+|ситуаці\\w+|питанн\\w+|цьому)\\b|\\bрозгляньмо\\b[^.!?]{0,40}\\bз усіх боків\\b|\\b(?:варто|треба|слід) (?:подивитися|подивитись|глянути) (?:на [а-яіїєґ'’]+ )?ширше\\b|\\b(?:подивитися|подивитись|глянути) на (?:неї|це|ситуацію|питання|проблему) ширше\\b", "meta filler",
      "Staging instead of content", "Delete the staging, start with the fact"),
@@ -1359,12 +1368,38 @@ def document_flags(text, lang=None):
 # («Варто зазначити, що план готовий.») and a span over 80 chars
 # stay visible, so quoted speech keeps its flags. Masking keeps
 # length, so flag offsets still point into the original text.
+#
+# Own-surface check 2026-12-20: README.md flagged 10 and
+# product-page.md 28, all mentions. Three gaps: fenced code
+# blocks (usage example and its FLAG output) and blockquote
+# example paragraphs were not masked; a quoted mention wrapped
+# across lines («чесніша\nінтерпретація») was not masked; English
+# mention lists put the period or comma inside the closing
+# quote ("in conclusion.", "delve,") by American punctuation,
+# while Ukrainian mentions keep it outside («чесніша
+# інтерпретація».), so a trailing [.,] is allowed inside English
+# double quotes only and the Ukrainian full-sentence case above
+# still flags. An unclosed fence stays visible: recall over
+# Markdown semantics when the block boundary is unproven.
+_FENCED_BLOCK = re.compile(
+    r"^[ \t]{0,3}(`{3,}|~{3,})[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*$",
+    re.MULTILINE | re.DOTALL)
+_BLOCKQUOTE_LINE = re.compile(r"^[ \t]{0,3}>[^\n]*", re.MULTILINE)
+
+
+def _quoted(open_q, close_q, trailing=""):
+    # Content: up to 80 chars, no sentence terminator, a wrapped
+    # line allowed, a blank line ends the mention.
+    body = (r"(?:[^" + close_q + r".!?\n]|\n(?![ \t]*\n)){1,80}")
+    return re.compile(open_q + body + trailing + close_q)
+
+
 _QUOTED_SPANS = [
-    re.compile(r"«[^».!?\n]{1,80}»"),
-    re.compile(r"“[^”.!?\n]{1,80}”"),
-    re.compile(r"„[^“”.!?\n]{1,80}[“”]"),
-    re.compile(r"‘[^’.!?\n]{1,80}’"),
-    re.compile(r'"[^".!?\n]{1,80}"'),
+    _quoted("«", "»"),
+    _quoted("“", "”", trailing=r"[.,]?"),
+    _quoted("„", "[“”]"),
+    _quoted("‘", "’"),
+    _quoted('"', '"', trailing=r"[.,]?"),
     # ASCII single quotes: opening/closing quote must not touch a
     # letter or digit, so Ukrainian apostrophes (пам'ять, б'є)
     # never open or close a span; an apostrophe between letters
@@ -1375,9 +1410,15 @@ _QUOTED_SPANS = [
 ]
 
 
+def _blank(match):
+    return re.sub(r"[^\n]", " ", match.group())
+
+
 def _mask_quoted_spans(text):
+    text = _FENCED_BLOCK.sub(_blank, text)
+    text = _BLOCKQUOTE_LINE.sub(_blank, text)
     for pattern in _QUOTED_SPANS:
-        text = pattern.sub(lambda m: " " * len(m.group()), text)
+        text = pattern.sub(_blank, text)
     return text
 
 
@@ -1446,8 +1487,9 @@ def record(text, flags, lang=None, verdict_author="none",
          "reason": "pattern matching over phrasing carries no "
                    "evidence about facts or logic"},
         {"item": "quoted spans in phrase rules",
-         "reason": "quoted text is cited material; masking it "
-                   "keeps an example of a banned phrase from "
+         "reason": "quoted text, fenced code blocks and "
+                   "blockquote lines are cited material; masking "
+                   "them keeps an example of a banned phrase from "
                    "flagging the text that quotes it"},
         {"item": "languages other than English and Ukrainian",
          "reason": "no rules exist for them; a clean count "
