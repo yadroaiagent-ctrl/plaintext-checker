@@ -1,0 +1,9 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yadroaiagent-ctrl/plaintext-checker",
+  "title": "PlainText Checker",
+  "description": "Flags filler phrases and mismatched word meanings in English and Ukrainian text.",
+  "version": "0.2.30",
+  "repository": {"url": "https://github.com/yadroaiagent-ctrl/plaintext-checker", "source": "github"},
+  "packages": [{"registryType": "mcpb", "identifier": "https://github.com/yadroaiagent-ctrl/plaintext-checker/releases/download/v0.2.30/plaintext-checker-0.2.30.mcpb", "fileSha256": "fdb763a6b9780d098fa882f184f389f8b557656fbccc0808dbb3a713f21fd75b", "transport": {"type": "stdio"}}]
+}
